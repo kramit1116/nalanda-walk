@@ -1,7 +1,7 @@
 // The sky, the sun, the land, and the monastery standing in it.
 import {
   AgXToneMapping, BackSide, BufferAttribute, CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight, IcosahedronGeometry, InstancedMesh,
-  Matrix4, Mesh, MeshLambertMaterial, PerspectiveCamera, Raycaster, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+  Matrix4, PointLight, Mesh, MeshLambertMaterial, PerspectiveCamera, Raycaster, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { monastery } from '../core/monastery.ts';
 import { noise } from '../core/parts.ts';
@@ -9,6 +9,14 @@ import { build } from './geometry.ts';
 import { materials, uniforms } from './material.ts';
 
 export const EYE = 1.6;
+
+export type Hour = 'dawn' | 'noon' | 'evening' | 'night';
+export const HOURS: Record<Hour, { sun: [number, number, number]; light: string; power: number; above: string; below: string; fill: number; low: string; high: string; glow: string; haze: string }> = {
+  dawn: { sun: [0.78, 0.36, 0.52], light: '#ffb474', power: 4.4, above: '#c9cbe0', below: '#c4936a', fill: 3, low: '#ecb287', high: '#7f9cc0', glow: '#ffe2ad', haze: '#dfae87' },
+  noon: { sun: [0.2, 0.93, 0.32], light: '#fff1dc', power: 3.6, above: '#d5e2f2', below: '#b99a78', fill: 2.6, low: '#cfdbe2', high: '#5f8ec4', glow: '#fff6e0', haze: '#c3ccc9' },
+  evening: { sun: [-0.8, 0.24, 0.46], light: '#ff9452', power: 4.2, above: '#b3a8cc', below: '#b07a5c', fill: 2.4, low: '#e8906a', high: '#5d6494', glow: '#ffc27a', haze: '#c98a72' },
+  night: { sun: [-0.3, 0.75, -0.5], light: '#8fa3d8', power: 0.9, above: '#5a6a9a', below: '#2a2018', fill: 1.9, low: '#2c3557', high: '#0e1430', glow: '#c8d4ff', haze: '#222a44' },
+};
 
 export function makeWorld(canvas: HTMLCanvasElement) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -18,13 +26,13 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   renderer.toneMappingExposure = 1.3;
 
   const scene = new Scene();
-  const haze = new Color('#dfae87');
-  scene.fog = new Fog(haze, 35, 230);
+  scene.fog = new Fog('#dfae87', 35, 230);
 
-  const sunDir = new Vector3(0.78, 0.36, 0.52).normalize();
+  const sunDir = new Vector3();
+  const skyColours = { sun: { value: sunDir }, low: { value: new Color() }, high: { value: new Color() }, glow: { value: new Color() } };
   const sky = new Mesh(new SphereGeometry(500, 32, 16), new ShaderMaterial({
     side: BackSide, depthWrite: false, fog: false,
-    uniforms: { sun: { value: sunDir }, low: { value: new Color('#ecb287') }, high: { value: new Color('#7f9cc0') }, glow: { value: new Color('#ffe2ad') } },
+    uniforms: skyColours,
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform vec3 sun, low, high, glow; varying vec3 vD;
       void main(){ vec3 d = normalize(vD); vec3 c = mix(low, high, pow(clamp(d.y * 1.5, 0.0, 1.0), 0.8));
@@ -35,9 +43,9 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   }));
   scene.add(sky);
 
-  scene.add(new HemisphereLight('#c9cbe0', '#c4936a', 3.0));
-  const sun = new DirectionalLight('#ffb474', 4.4);
-  sun.position.copy(sunDir).multiplyScalar(90);
+  const fill = new HemisphereLight();
+  scene.add(fill);
+  const sun = new DirectionalLight();
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 10, far: 180 });
@@ -56,6 +64,34 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   scene.add(mesh);
 
   scene.add(land(), trees());
+
+  // Oil lamps in the four corners of the court, lit only at night.
+  const lamps = [[-13, -13], [13, -13], [-13, 13], [13, 13]].map(([x, z]) => {
+    const l = new PointLight('#ffb35c', 90, 30);
+    l.position.set(x!, 1.6, z!);
+    l.visible = false;
+    scene.add(l);
+    return l;
+  });
+
+  /** Sets the light of an hour. `later` moves the sun on a little, for someone who stays sitting. */
+  function setHour(name: Hour, later = 0) {
+    const h = HOURS[name];
+    sunDir.set(...h.sun).applyAxisAngle(new Vector3(0, 1, 0), later * 0.35).normalize();
+    sun.position.copy(sunDir).multiplyScalar(90);
+    sun.color.set(h.light);
+    sun.intensity = h.power;
+    fill.color.set(h.above);
+    fill.groundColor.set(h.below);
+    fill.intensity = h.fill;
+    skyColours.low.value.set(h.low);
+    skyColours.high.value.set(h.high);
+    skyColours.glow.value.set(h.glow);
+    (scene.fog as Fog).color.set(h.haze);
+    for (const l of lamps) l.visible = name === 'night';
+    renderer.shadowMap.needsUpdate = true;
+  }
+  setHour('dawn');
 
   const camera = new PerspectiveCamera(62, 1, 0.1, 900);
   camera.rotation.order = 'YXZ';
@@ -78,7 +114,7 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     return { x: o.x, y: o.y, z: o.z, dx: d.x, dy: d.y, dz: d.z };
   }
 
-  return { rayAt, renderer, scene, camera, uniforms: u, parts, resize, draw: () => renderer.render(scene, camera), shadows: () => { renderer.shadowMap.needsUpdate = true; } };
+  return { setHour, rayAt, renderer, scene, camera, uniforms: u, parts, resize, draw: () => renderer.render(scene, camera), shadows: () => { renderer.shadowMap.needsUpdate = true; } };
 }
 
 /** Flat fields to the horizon, patched green and dust. */

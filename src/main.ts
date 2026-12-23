@@ -1,101 +1,58 @@
 import './style.css';
-import { CARDS, cardName, LEVELS, STANDING } from './cards.ts';
-import { START } from './core/monastery.ts';
-import { pick } from './core/pick.ts';
+import { START, H } from './core/monastery.ts';
+import { hit } from './core/pick.ts';
 import { clamp } from './core/rise.ts';
-import { CLAIMS, type Kind, SOURCES, weakest } from './core/site.ts';
+import { TOUR } from './core/tour.ts';
+import { ground, type Walker } from './core/walk.ts';
 import { type Key, type Lang, say } from './strings.ts';
+import { makeSheet } from './view/sheet.ts';
 import { makeSound, type Sound } from './view/sound.ts';
-import { EYE, makeWorld } from './view/world.ts';
+import { EYE, type Hour, makeWorld } from './view/world.ts';
 
 const query = new URLSearchParams(location.search);
 /** Seconds of holding from ruin to whole. */
 const SECONDS = 9;
+/** Metres a second on foot: a stroll. */
+const PACE = 1.9;
+const SITTING = 0.95;
+const DWELL = 16;
 
-const canvas = document.getElementById('world') as HTMLCanvasElement;
-const holdButton = document.getElementById('hold') as HTMLButtonElement;
-const langButton = document.getElementById('lang') as HTMLButtonElement;
-const words = document.getElementById('words')!;
-const controls = document.getElementById('controls')!;
-const slider = document.getElementById('slider') as HTMLInputElement;
-const sureButton = document.getElementById('sure') as HTMLButtonElement;
-const legend = document.getElementById('legend')!;
-const card = document.getElementById('card') as HTMLDialogElement;
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const canvas = $<HTMLCanvasElement>('world');
+const holdButton = $('hold'), langButton = $('lang'), words = $('words'), controls = $('controls'), tourBar = $('tour'), fade = $('fade');
+const slider = $<HTMLInputElement>('slider');
 
 const stored = () => { try { return localStorage.getItem('nalanda-lang'); } catch { return null; } };
 let lang: Lang = (query.get('lang') ?? stored()) === 'en' ? 'en' : 'hi';
-let stage: 'holdHelp' | 'risen' | 'sureHelp' | 'free' = 'holdHelp';
-let cloth = false;
-
 const t = (key: Key) => say(key, lang);
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string> = {}, ...children: (Node | string)[]) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) e.setAttribute(k, v);
-  e.append(...children);
-  return e;
-}
-const button = (label: string, onclick: () => void, cls = '') => {
-  const b = el('button', { type: 'button', class: cls }, label);
-  b.addEventListener('click', onclick);
-  return b;
-};
-const mark = (level: number) => el('span', { class: `mark ${LEVELS[level]!.mark}`, 'aria-hidden': 'true' });
+let message: Key = 'holdHelp';
+let cloth = query.get('know') === '1';
+let hour: Hour = (['noon', 'evening', 'night'] as const).find((h) => h === query.get('hour')) ?? 'dawn';
+const sheet = makeSheet($('legend'), $<HTMLDialogElement>('card'), () => lang);
 
-/** Kinds of which something still stands today. */
-const standing = new Set<Kind>();
-
-/** Three answers, each with how sure we are of it and where it came from. */
-function showCard(kind: Kind) {
-  const c = CARDS[kind], claims = CLAIMS[kind];
-  const row = (question: Key, claim: (typeof claims)['there']) => {
-    const s = SOURCES[claim.source]!;
-    const from = s.url
-      ? el('small', {}, `${t('source')}: `, el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title), s.checked ? '' : ` ${t('unchecked')}`)
-      : el('small', {}, s.title);
-    // A guess needs no link, and its name already says what it is.
-    return el('div', {}, el('dt', {}, t(question)), el('dd', {}, mark(claim.level)), el('dd', {}, LEVELS[claim.level]![lang], claim.source === 'ours' ? '' : from));
-  };
-  card.replaceChildren(
-    el('h2', { id: 'card-name' }, c.name[lang]),
-    el('p', {}, c.why[lang]),
-    ...(claims.there.level === 0 && standing.has(kind) ? [el('p', {}, STANDING[lang])] : []),
-    el('dl', {}, row('there', claims.there), row('size', claims.size), row('looked', claims.look)),
-    button(t('close'), () => card.close(), 'close'),
-  );
-  card.dataset.kind = kind;
-  if (!card.open) card.showModal();
-}
-
-/** Every kind of thing, for those who cannot point at it. */
-function showAll() {
-  card.replaceChildren(
-    el('h2', { id: 'card-name' }, t('allThings')),
-    el('ul', {}, ...(Object.keys(CARDS) as Kind[]).map((k) => el('li', {}, button(`${cardName(k, lang)} — ${LEVELS[weakest(k)]![lang]}`, () => showCard(k))))),
-    button(t('close'), () => card.close(), 'close'),
-  );
-  delete card.dataset.kind;
-  if (!card.open) card.showModal();
-}
-
-function drawLegend() {
-  legend.hidden = !cloth;
-  legend.replaceChildren(
-    el('ul', {}, ...LEVELS.map((l, i) => el('li', {}, mark(i), l[lang]))),
-    button(t('allThings'), showAll),
-  );
+function tell(key: Key) {
+  message = key;
+  words.textContent = t(key);
 }
 
 function speakPage() {
   document.documentElement.lang = lang;
-  document.title = say('title', lang);
-  canvas.setAttribute('aria-label', say('view', lang));
-  words.textContent = say(stage, lang);
-  holdButton.replaceChildren(say('hold', lang), document.createElement('i'));
+  document.title = t('title');
+  canvas.setAttribute('aria-label', t('view'));
+  words.textContent = t(message);
+  holdButton.replaceChildren(t('hold'), document.createElement('i'));
   slider.setAttribute('aria-label', t('slider'));
-  sureButton.textContent = t('sure');
-  drawLegend();
-  langButton.textContent = say('otherLang', lang);
+  $('sure').textContent = t('sure');
+  $('led').textContent = t('led');
+  $('sit').textContent = t('sit');
+  $('court').textContent = t('toCourt');
+  $('hour').textContent = `${t(hour)} ◐`;
+  $('hour').setAttribute('aria-label', `${t('hour')}: ${t(hour)}`);
+  $('onward').textContent = t('onward');
+  $('stop').textContent = t('stopLed');
+  langButton.textContent = t('otherLang');
   langButton.lang = lang === 'hi' ? 'en' : 'hi';
+  sheet.legend(cloth);
 }
 langButton.onclick = () => {
   lang = lang === 'hi' ? 'en' : 'hi';
@@ -107,62 +64,228 @@ let world: ReturnType<typeof makeWorld> | undefined;
 try {
   world = makeWorld(canvas);
 } catch {
-  words.textContent = say('noWebGL', lang);
+  message = 'noWebGL';
   holdButton.hidden = true;
 }
 speakPage();
-if (!world) words.textContent = say('noWebGL', lang);
-
-if (world) {
-  for (const p of world.parts) if (p.ruin > 0) standing.add(p.kind);
-  run(world);
-}
+if (world) run(world);
 
 function run(w: ReturnType<typeof makeWorld>) {
-  let yaw = query.has('yaw') ? Number(query.get('yaw')) : START.yaw;
-  let pitch = query.has('pitch') ? Number(query.get('pitch')) : START.pitch;
-  const x = query.has('x') ? Number(query.get('x')) : START.x;
-  const z = query.has('z') ? Number(query.get('z')) : START.z;
-  const fixed = query.has('rise') ? Number(query.get('rise')) : null;
+  sheet.standing(w.parts);
+  const number = (name: string, otherwise: number) => (query.has(name) ? Number(query.get(name)) : otherwise);
+  const fixed = query.has('rise') ? number('rise', 0) : null;
   let rise = fixed ?? 0;
+  let know = cloth ? 1 : 0;
+  let yaw = number('yaw', START.yaw), pitch = number('pitch', START.pitch);
   let held = false;
   let sound: Sound | undefined;
   let dirty = true;
+  let sitting = 0; // seconds, while sitting
+  let tour: { at: number; left: number; moving: boolean } | null = null;
+  let target: { x: number; z: number } | null = null;
+  const keys = new Set<string>();
+  const eye = { x: number('x', START.x), z: number('z', START.z) };
+  let at: Walker = { x: eye.x, y: 0, z: eye.z };
+  let height = EYE;
+  let land = ground(w.parts, rise, eye);
+  w.uniforms.eye.value.set(eye.x, eye.z);
 
-  w.camera.position.set(x, EYE, z);
-  let know = 0;
+  /** The walls have changed: what can be walked on has too. */
+  const rebuild = () => {
+    w.uniforms.eye.value.set(eye.x, eye.z);
+    land = ground(w.parts, rise, eye);
+    at = land.settle(at);
+    w.shadows();
+    dirty = true;
+  };
+  const listen = () => {
+    sound ??= makeSound();
+    sound?.resume();
+  };
 
   /** Once they have seen the walls rise, the button becomes a strip they can leave anywhere. */
-  const free = () => {
+  const open = () => {
     if (!controls.hidden) return;
     press(false);
+    const had = document.activeElement === holdButton;
     holdButton.hidden = true;
     controls.hidden = false;
     slider.value = String(Math.round(rise * 100));
-    slider.focus({ preventScroll: true });
+    if (had) slider.focus({ preventScroll: true });
   };
+  const press = (on: boolean) => {
+    if (on === held) return;
+    held = on;
+    holdButton.classList.toggle('down', on);
+    if (!on) return;
+    listen();
+    if (rise === 0) {
+      eye.x = at.x;
+      eye.z = at.z;
+      rebuild();
+    }
+  };
+  holdButton.addEventListener('pointerdown', (e) => { holdButton.setPointerCapture(e.pointerId); press(true); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) holdButton.addEventListener(type, () => press(false));
+  holdButton.addEventListener('contextmenu', (e) => e.preventDefault());
+
   slider.addEventListener('input', () => {
     rise = Number(slider.value) / 100;
-    stage = cloth ? 'sureHelp' : 'free';
-    words.textContent = t(stage);
-    dirty = true;
-    w.shadows();
+    tell(cloth ? 'sureHelp' : 'walkHelp');
+    rebuild();
   });
-  sureButton.addEventListener('click', () => {
+  $('sure').setAttribute('aria-pressed', String(cloth));
+  $('sure').addEventListener('click', () => {
     cloth = !cloth;
-    sureButton.setAttribute('aria-pressed', String(cloth));
-    stage = cloth ? 'sureHelp' : 'free';
+    $('sure').setAttribute('aria-pressed', String(cloth));
+    tell(cloth ? 'sureHelp' : 'walkHelp');
+    sheet.legend(cloth);
+    dirty = true;
+  });
+  $('hour').addEventListener('click', () => {
+    const order: Hour[] = ['dawn', 'noon', 'evening', 'night'];
+    hour = order[(order.indexOf(hour) + 1) % order.length]!;
+    w.setHour(hour);
     speakPage();
+    dirty = true;
   });
-  const ask = (nx: number, ny: number) => {
-    const part = pick(w.parts, w.rayAt(nx, ny), rise, { x: w.uniforms.eye.value.x, z: w.uniforms.eye.value.y });
-    if (part) showCard(part.kind);
+
+  const stand = (x: number, z: number, floor = 0) => {
+    target = null;
+    at = land.settle({ x, y: floor * H, z });
+    height = at.y + EYE;
+    dirty = true;
   };
-  canvas.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); ask(0, 0); }
+  $('court').addEventListener('click', () => {
+    stand(-8, 2);
+    yaw = -1.57;
+    pitch = 0.05;
+    tell('walkHelp');
   });
-  // The rising begins where they stood when they began to hold.
-  w.uniforms.eye.value.set(x, z);
+
+  // Being led: the dark comes, they are somewhere else, the light comes. Nothing ever moves under them.
+  const show = (i: number) => {
+    const s = TOUR[i]!;
+    tour = { at: i, left: DWELL, moving: true };
+    fade.classList.add('on');
+    setTimeout(() => {
+      if (tour?.at !== i) return;
+      if (rise < 1) { rise = 1; slider.value = '100'; rebuild(); }
+      stand(s.x, s.z, s.floor);
+      yaw = s.yaw;
+      pitch = s.pitch;
+      tell(s.says);
+      tour.moving = false;
+      fade.classList.remove('on');
+    }, 700);
+  };
+  const stopTour = () => {
+    if (!tour) return;
+    tour = null;
+    fade.classList.remove('on');
+    tourBar.hidden = true;
+    controls.hidden = false;
+    tell('walkHelp');
+    $('led').focus({ preventScroll: true });
+  };
+  $('led').addEventListener('click', () => {
+    listen();
+    controls.hidden = true;
+    tourBar.hidden = false;
+    $('onward').focus({ preventScroll: true });
+    show(0);
+  });
+  $('onward').addEventListener('click', () => {
+    if (!tour) return;
+    if (tour.at + 1 < TOUR.length) show(tour.at + 1);
+    else stopTour();
+  });
+  $('stop').addEventListener('click', stopTour);
+
+  const sitDown = () => {
+    listen();
+    sitting = 0.001;
+    target = null;
+    document.body.classList.add('sitting');
+    tell('sitting');
+    canvas.focus({ preventScroll: true });
+    pitch = clamp(pitch, -0.1, 0.25);
+  };
+  const standUp = () => {
+    sitting = 0;
+    document.body.classList.remove('sitting');
+    tell('walkHelp');
+    w.setHour(hour);
+    dirty = true;
+    $('sit').focus({ preventScroll: true });
+  };
+  $('sit').addEventListener('click', (e) => { e.stopPropagation(); sitDown(); });
+
+  const moving: Record<string, [number, number, number]> = {
+    // forward, sideways, turn
+    ArrowUp: [1, 0, 0], KeyW: [1, 0, 0], ArrowDown: [-1, 0, 0], KeyS: [-1, 0, 0], KeyA: [0, -1, 0], KeyD: [0, 1, 0],
+    ArrowLeft: [0, 0, 1], KeyQ: [0, 0, 1], ArrowRight: [0, 0, -1], KeyE: [0, 0, -1],
+  };
+  addEventListener('keydown', (e) => {
+    if (sitting) {
+      if (e.code !== 'Tab') { e.preventDefault(); standUp(); }
+      return;
+    }
+    if (sheet.open() || e.target === slider) return;
+    if (!holdButton.hidden && (e.code === 'Space' || (e.code === 'Enter' && e.target === holdButton))) {
+      if (e.target === langButton) return;
+      e.preventDefault();
+      press(true);
+    } else if (e.code === 'Escape') stopTour();
+    else if (e.code === 'Enter' && e.target === canvas) { e.preventDefault(); ask(0, 0); }
+    else if (e.code === 'KeyP' || e.code === 'PageUp') { pitch = clamp(pitch + 0.1, -0.9, 1.1); dirty = true; }
+    else if (e.code === 'KeyL' || e.code === 'PageDown') { pitch = clamp(pitch - 0.1, -0.9, 1.1); dirty = true; }
+    else if (moving[e.code] && !tour) {
+      e.preventDefault();
+      target = null;
+      keys.add(e.code);
+    }
+  });
+  addEventListener('keyup', (e) => {
+    keys.delete(e.code);
+    if (e.code === 'Space' || e.code === 'Enter') press(false);
+  });
+  addEventListener('blur', () => { press(false); keys.clear(); });
+
+  /** A touch on the picture: a question while the cloth is on, otherwise "take me there". */
+  function ask(nx: number, ny: number) {
+    const ray = w.rayAt(nx, ny);
+    const found = hit(w.parts, ray, rise, eye);
+    if (cloth || nx === 0) {
+      if (found) sheet.show(found.part.kind);
+      return;
+    }
+    if (tour) return;
+    // Where the finger points on the ground; a wall stops them short of it.
+    const far = found ? found.far : ray.dy < 0 ? (at.y - ray.y) / ray.dy : 0;
+    if (far > 0) target = { x: ray.x + ray.dx * Math.min(far, 30), z: ray.z + ray.dz * Math.min(far, 30) };
+  }
+  let drag: { id: number; x: number; y: number; far: number } | null = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (sitting) { standUp(); return; }
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag?.id !== e.pointerId) return;
+    const k = 2.2 / Math.max(innerWidth, innerHeight);
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    yaw += dx * k;
+    pitch = clamp(pitch + dy * k, -0.9, 1.1);
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: drag.far + Math.abs(dx) + Math.abs(dy) };
+    dirty = true;
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    // A touch that did not travel.
+    if (drag && drag.far < 8) ask((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+    drag = null;
+  });
+  canvas.addEventListener('pointercancel', () => { drag = null; });
 
   const fit = () => {
     w.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 1.75));
@@ -170,76 +293,53 @@ function run(w: ReturnType<typeof makeWorld>) {
   };
   addEventListener('resize', fit);
   fit();
-
-  const press = (on: boolean) => {
-    if (on === held) return;
-    held = on;
-    holdButton.classList.toggle('down', on);
-    if (on) {
-      sound ??= makeSound();
-      sound?.resume();
-      if (rise === 0) w.uniforms.eye.value.set(w.camera.position.x, w.camera.position.z);
-    }
-  };
-  holdButton.addEventListener('pointerdown', (e) => { holdButton.setPointerCapture(e.pointerId); press(true); });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) holdButton.addEventListener(type, () => press(false));
-  holdButton.addEventListener('contextmenu', (e) => e.preventDefault());
-  const onKey = (e: KeyboardEvent, down: boolean) => {
-    if (e.code === 'Space' || (e.code === 'Enter' && e.target === holdButton)) {
-      if (e.target === langButton) return;
-      e.preventDefault();
-      press(down);
-    }
-  };
-  addEventListener('keydown', (e) => {
-    onKey(e, true);
-    const turn = ({ ArrowLeft: [0.08, 0], ArrowRight: [-0.08, 0], ArrowUp: [0, 0.06], ArrowDown: [0, -0.06] } as Record<string, [number, number]>)[e.key];
-    if (turn) {
-      yaw += turn[0];
-      pitch = clamp(pitch + turn[1], -0.9, 1.1);
-      dirty = true;
-      e.preventDefault();
-    }
-  });
-  addEventListener('keyup', (e) => onKey(e, false));
-  addEventListener('blur', () => press(false));
-
-  let drag: { id: number; x: number; y: number; far: number } | null = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 };
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (drag?.id !== e.pointerId) return;
-    const k = 2.2 / Math.max(innerWidth, innerHeight);
-    yaw += (e.clientX - drag.x) * k;
-    pitch = clamp(pitch + (e.clientY - drag.y) * k, -0.9, 1.1);
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: drag.far + Math.abs(e.movementX) + Math.abs(e.movementY) };
-    dirty = true;
-  });
-  // A touch that did not travel is a question.
-  canvas.addEventListener('pointerup', (e) => {
-    if (drag && drag.far < 8) ask((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
-    drag = null;
-  });
-  canvas.addEventListener('pointercancel', () => { drag = null; });
-
-  if (query.get('know') === '1') { cloth = true; know = 1; sureButton.setAttribute('aria-pressed', 'true'); stage = 'sureHelp'; }
-  if (fixed !== null) free();
+  w.setHour(hour);
+  if (cloth) message = 'sureHelp';
+  if (fixed !== null) {
+    open();
+    at = land.settle(at);
+  }
   speakPage();
 
+  function walk(dt: number) {
+    let forward = 0, side = 0, turn = 0;
+    for (const k of keys) {
+      const [f, s, r] = moving[k]!;
+      forward += f;
+      side += s;
+      turn += r;
+    }
+    if (turn) { yaw += clamp(turn, -1, 1) * 1.3 * dt; dirty = true; }
+    const before = at;
+    if (forward || side) {
+      const step = (PACE * dt) / Math.hypot(forward, side);
+      const sin = Math.sin(yaw), cos = Math.cos(yaw);
+      at = land.move(at, (-sin * forward + cos * side) * step, (-cos * forward - sin * side) * step);
+    } else if (target) {
+      const dx = target.x - at.x, dz = target.z - at.z, d = Math.hypot(dx, dz);
+      const step = Math.min(d, PACE * dt);
+      if (d > 0.3) at = land.move(at, (dx / d) * step, (dz / d) * step);
+      if (d <= 0.3 || Math.hypot(at.x - before.x, at.z - before.z) < step * 0.1) target = null;
+    }
+    const want = at.y + (sitting ? SITTING : EYE);
+    if (at !== before || Math.abs(height - want) > 0.002) {
+      height += (want - height) * Math.min(1, dt * (sitting ? 2 : 10));
+      dirty = true;
+    }
+  }
+
   let last = performance.now();
+  let sunMoved = 0;
   const frame = (now: number) => {
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const dt = clamp((now - last) / 1000, 0, 0.1);
     last = now;
-    if (fixed === null && controls.hidden) {
+    if (fixed === null && controls.hidden && !tour) {
       // It can be let go at any moment, and it sinks back as it came.
       const next = clamp(rise + ((held ? 1 : -1) * dt) / SECONDS);
       if (next !== rise) {
         rise = next;
-        dirty = true;
-        w.shadows();
-        if (rise === 1 && stage !== 'risen') { stage = 'risen'; speakPage(); free(); }
+        rebuild();
+        if (rise === 1) { tell('risen'); open(); }
       }
     }
     const want = cloth ? 1 : 0;
@@ -247,15 +347,31 @@ function run(w: ReturnType<typeof makeWorld>) {
       know = matchMedia('(prefers-reduced-motion: reduce)').matches ? want : clamp(know + (want > know ? dt : -dt) / 0.8);
       dirty = true;
     }
-    sound?.update(rise, held);
+    walk(dt);
+    if (tour && !tour.moving) {
+      tour.left -= dt;
+      if (tour.left <= 0 && tour.at + 1 < TOUR.length) show(tour.at + 1);
+    }
+    if (sitting) {
+      sitting += dt;
+      // The sun goes on, slowly.
+      if (sitting - sunMoved > 4 || sunMoved > sitting) {
+        sunMoved = sitting;
+        w.setHour(hour, Math.min(1, sitting / 600));
+        dirty = true;
+      }
+    }
+    sound?.update(rise, held, !!sitting);
     if (dirty) {
       w.uniforms.rise.value = rise;
       w.uniforms.know.value = know;
+      w.camera.position.set(at.x, height, at.z);
       w.camera.rotation.set(pitch, yaw, 0);
       holdButton.style.setProperty('--rise', rise.toFixed(3));
       w.draw();
       dirty = false;
       document.body.dataset.drawn = rise.toFixed(2);
+      document.body.dataset.at = `${at.x.toFixed(2)} ${at.y.toFixed(2)} ${at.z.toFixed(2)}`;
     }
     requestAnimationFrame(frame);
   };

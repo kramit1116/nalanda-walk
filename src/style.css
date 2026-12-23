@@ -47,3 +47,13 @@ dialog small{display:block;font-size:.85rem}
 dialog .close{margin-top:.6rem;width:100%}
 dialog ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem;margin-top:.7rem}
 dialog ul button{width:100%;font-weight:400;text-align:left}
+#ways,#tour{display:flex;flex-wrap:wrap;gap:.45rem;flex:1 1 100%}
+#ways button,#tour button{flex:1 1 auto;font-weight:400;font-size:.95rem;padding:.3rem .6rem}
+#controls{flex-wrap:wrap}
+#fade{position:fixed;inset:0;background:#1a1512;opacity:0;pointer-events:none;transition:opacity .7s}
+#fade.on{opacity:1}
+body.sitting #leaf,body.sitting #lang,body.sitting #legend{opacity:0;pointer-events:none}
+body.sitting #leaf{transform:translateX(-50%) translateY(1rem)}
+#leaf,#lang,#legend{transition:opacity .8s,transform .8s}
+@media(max-width:420px){#leaf{gap:.35rem}#words{font-size:.95rem}#ways button{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}

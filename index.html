@@ -10,8 +10,9 @@
   </head>
   <body>
     <canvas id="world" tabindex="0"></canvas>
-    <button id="lang" type="button"></button>
     <div id="aim" aria-hidden="true"></div>
+    <div id="fade" aria-hidden="true"></div>
+    <button id="lang" type="button"></button>
     <section id="legend" hidden></section>
     <div id="leaf">
       <p id="words" aria-live="polite"></p>
@@ -19,6 +20,16 @@
       <div id="controls" hidden>
         <input id="slider" type="range" min="0" max="100" value="100" />
         <button id="sure" type="button" aria-pressed="false"></button>
+        <div id="ways">
+          <button id="led" type="button"></button>
+          <button id="sit" type="button"></button>
+          <button id="hour" type="button"></button>
+          <button id="court" type="button"></button>
+        </div>
+      </div>
+      <div id="tour" hidden>
+        <button id="onward" type="button"></button>
+        <button id="stop" type="button"></button>
       </div>
     </div>
     <dialog id="card" aria-labelledby="card-name"></dialog>

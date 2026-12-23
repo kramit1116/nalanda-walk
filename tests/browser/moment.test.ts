@@ -91,3 +91,44 @@ describe('how sure are we', () => {
     await expect.poll(() => risen(page)).toBe(0);
   });
 });
+
+describe('walking, being led and sitting', () => {
+  const at = (page: Page) => page.evaluate(() => document.body.dataset.at!.split(' ').map(Number));
+
+  it('walks with the arrow keys and with a touch on the ground', async () => {
+    const { page, errors } = await open('rise=1');
+    await page.locator('#world').focus();
+    const start = await at(page);
+    await page.keyboard.down('ArrowUp');
+    await expect.poll(() => at(page).then((p) => p[0]!), { timeout: 30000 }).toBeGreaterThan(start[0]! + 0.5);
+    await page.keyboard.up('ArrowUp');
+    const then = await at(page);
+    await page.mouse.click(230, 560);
+    await expect.poll(() => at(page).then((p) => Math.hypot(p[0]! - then[0]!, p[2]! - then[2]!)), { timeout: 30000 }).toBeGreaterThan(0.5);
+    expect(errors).toEqual([]);
+  });
+
+  it('leads them through every place, and can be stopped', async () => {
+    const { page, errors } = await open('lang=en&rise=1', { width: 800, height: 600 });
+    await page.click('#led');
+    const seen = new Set<string>();
+    for (let i = 0; i < 7; i++) {
+      await expect.poll(async () => { const s = (await page.locator('#words').textContent())!; return seen.has(s) ? '' : s; }, { timeout: 30000 }).not.toBe('');
+      await page.waitForTimeout(300);
+      seen.add((await page.locator('#words').textContent())!);
+      if (i < 6) await page.click('#onward');
+    }
+    await page.click('#stop');
+    await expect.poll(() => page.locator('#controls').isVisible()).toBe(true);
+    expect(seen.size).toBe(7);
+    expect(errors).toEqual([]);
+  });
+
+  it('sits with nothing on the screen, and any touch stands up', async () => {
+    const { page } = await open('lang=en&rise=1');
+    await page.click('#sit');
+    await expect.poll(() => at(page).then(() => page.evaluate(() => document.body.classList.contains('sitting')))).toBe(true);
+    await page.keyboard.press('a');
+    expect(await page.evaluate(() => document.body.classList.contains('sitting'))).toBe(false);
+  });
+});

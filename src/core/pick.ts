@@ -5,7 +5,9 @@ import { topAt } from './rise.ts';
 export interface Ray { x: number; y: number; z: number; dx: number; dy: number; dz: number }
 
 /** The nearest part the line meets, or null for sky and far fields. */
-export function pick(parts: Part[], ray: Ray, rise: number, eye: { x: number; z: number }): Part | null {
+export const pick = (parts: Part[], ray: Ray, rise: number, eye: { x: number; z: number }): Part | null => hit(parts, ray, rise, eye)?.part ?? null;
+
+export function hit(parts: Part[], ray: Ray, rise: number, eye: { x: number; z: number }): { part: Part; far: number } | null {
   let best: Part | null = null;
   let nearest = Infinity;
   for (const p of parts) {
@@ -26,5 +28,5 @@ export function pick(parts: Part[], ray: Ray, rise: number, eye: { x: number; z:
       best = p;
     }
   }
-  return best;
+  return best && { part: best, far: nearest };
 }

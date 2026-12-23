@@ -97,10 +97,32 @@ export function makeScene(ctx: BaseAudioContext) {
     windBand.frequency.setTargetAtTime(420 - 190 * shut, t, 0.3);
   }
 
-  return { set, myna, koel, knock };
+  /** A stiff broom, three strokes, somewhere across the court. */
+  function broom(t: number) {
+    for (let i = 0; i < 3; i++) {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), e = ctx.createGain();
+      const at = t + i * 0.9;
+      s.buffer = noiseBuffer(ctx, 0.6);
+      f.type = 'bandpass';
+      f.frequency.setValueAtTime(3200, at);
+      f.frequency.exponentialRampToValueAtTime(1700, at + 0.5);
+      f.Q.value = 1.2;
+      e.gain.setValueAtTime(0, at);
+      e.gain.linearRampToValueAtTime(0.06, at + 0.18);
+      e.gain.linearRampToValueAtTime(0, at + 0.55);
+      s.connect(f).connect(e).connect(outside);
+      e.connect(room);
+      s.start(at);
+    }
+  }
+  const pigeon = (t: number) => {
+    for (let i = 0; i < 3; i++) note(t + i * 0.5, 430, 360, 0.36, 0.05, outside);
+  };
+
+  return { set, myna, koel, knock, broom, pigeon };
 }
 
-export interface Sound { update: (rise: number, held: boolean) => void; resume: () => void }
+export interface Sound { update: (rise: number, held: boolean, sitting?: boolean) => void; resume: () => void }
 
 /** The live scene. Sound may only start after a touch, so call this from one. */
 export function makeSound(): Sound | undefined {
@@ -114,11 +136,13 @@ export function makeSound(): Sound | undefined {
   document.addEventListener('visibilitychange', () => void (document.hidden ? ctx.suspend() : ctx.resume()));
   return {
     resume: () => void ctx.resume(),
-    update(rise, held) {
+    update(rise, held, sitting = false) {
       const t = ctx.currentTime;
       scene.set(rise);
       if (t > bird) {
-        (turn % 3 === 1 ? scene.koel : scene.myna)(t + 0.05);
+        // Someone who sits long enough also hears the sweeping, and the pigeons come back.
+        const calls = sitting ? [scene.myna, scene.broom, scene.pigeon, scene.koel] : [scene.myna, scene.koel, scene.myna];
+        calls[turn % calls.length]!(t + 0.05);
         turn++;
         bird = t + 4 + ((turn * 2.3) % 5);
       }
