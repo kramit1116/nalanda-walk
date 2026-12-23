@@ -104,7 +104,7 @@ describe('walking, being led and sitting', () => {
     await expect.poll(() => at(page).then((p) => p[0]!), { timeout: 30000 }).toBeGreaterThan(start[0]! + 0.5);
     await page.keyboard.up('ArrowUp');
     const then = await at(page);
-    await page.mouse.click(230, 560);
+    await page.mouse.click(230, 470);
     await expect.poll(() => at(page).then((p) => Math.hypot(p[0]! - then[0]!, p[2]! - then[2]!)), { timeout: 30000 }).toBeGreaterThan(0.5);
     expect(errors).toEqual([]);
   });

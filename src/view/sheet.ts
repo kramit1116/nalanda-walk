@@ -59,7 +59,7 @@ export function makeSheet(legendBox: HTMLElement, card: HTMLDialogElement, lang:
   function words(stone: Stone) {
     return el('ol', { class: 'lines' }, ...stone.lines.map((line) => {
       const s = SOURCES[line.source]!;
-      return el('li', {}, el('p', {}, line[lang()]), el('small', {}, s.url ? el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, `${t('source')}: ${s.title}`) : s.title));
+      return el('li', {}, el('p', {}, line[lang()]), el('small', {}, s.url ? el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, `${t('source')}: ${s.title}`) : t('ourWords')));
     }));
   }
 

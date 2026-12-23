@@ -32,9 +32,14 @@ let cloth = query.get('know') === '1';
 let hour: Hour = (['noon', 'evening', 'night'] as const).find((h) => h === query.get('hour')) ?? 'dawn';
 const sheet = makeSheet($('legend'), $<HTMLDialogElement>('card'), () => lang);
 
+let fading = 0;
 function tell(key: Key) {
   message = key;
   words.textContent = t(key);
+  // How to walk is said for a while, then leaves the picture to them (screen readers have heard it).
+  clearTimeout(fading);
+  words.classList.remove('gone');
+  if (key === 'walkHelp') fading = window.setTimeout(() => words.classList.add('gone'), 12000);
 }
 
 function speakPage() {
