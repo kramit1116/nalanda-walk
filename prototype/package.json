@@ -1,1 +1,0 @@
-{"name":"nalanda-prototype","private":true,"type":"module","scripts":{"dev":"vite"},"dependencies":{"three":"0.188.0"},"devDependencies":{"vite":"^8.4.5"}}

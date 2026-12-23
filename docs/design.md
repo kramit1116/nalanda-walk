@@ -32,7 +32,7 @@ You let go, and it sinks back. Nothing has been explained yet.
 
 Small, and finished with care: **one monastery whole, one street, one great temple, and the rest as distance.**
 
-1. **The monastery** you can enter: court, verandah, cells, stairs, shrine, up to the roof terrace. Model: Monastery 9, because its plan is the best described of what we could find: 34 cells, a shrine in the middle of the east side, a stair in the south-west corner.
+1. **The monastery** you can enter: court, verandah, cells, stairs, shrine, up to the roof terrace. Model: Monastery 1 (first written as 9; a second search attaches these to Monastery 1): 34 cells, a shrine in the middle of the east side, a stair in the south-west corner.
 2. **The street**: the wide open way from south to north between monasteries (east) and temples (west), about 60 m of it.
 3. **The great temple (Temple 3)** at its south end, seen and walked around, not climbed. Here the slider goes through *time*: seven buildings, each swallowing the last one. As the walls rise you see the smaller, older ones inside.
 4. The other monasteries and temples as simple masses, right in place and size, in the same language of certainty. At a distance, and in mist, they are enough.
