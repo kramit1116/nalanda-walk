@@ -5,13 +5,13 @@ import { topAt } from './rise.ts';
 export interface Ray { x: number; y: number; z: number; dx: number; dy: number; dz: number }
 
 /** The nearest part the line meets, or null for sky and far fields. */
-export const pick = (parts: Part[], ray: Ray, rise: number, eye: { x: number; z: number }): Part | null => hit(parts, ray, rise, eye)?.part ?? null;
+export const pick = (parts: Part[], ray: Ray, rise: number, eye: { x: number; z: number }, age = 7): Part | null => hit(parts, ray, rise, eye, age)?.part ?? null;
 
-export function hit(parts: Part[], ray: Ray, rise: number, eye: { x: number; z: number }): { part: Part; far: number } | null {
+export function hit(parts: Part[], ray: Ray, rise: number, eye: { x: number; z: number }, age = 7): { part: Part; far: number } | null {
   let best: Part | null = null;
   let nearest = Infinity;
   for (const p of parts) {
-    const top = topAt(p, rise, eye);
+    const top = topAt(p, rise, eye, age);
     if (top === null) continue;
     let from = 0, to = nearest;
     for (const [o, d, lo, hi] of [[ray.x, ray.dx, p.x0, p.x1], [ray.y, ray.dy, p.y0, top], [ray.z, ray.dz, p.z0, p.z1]] as const) {

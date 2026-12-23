@@ -27,6 +27,11 @@ export const CARDS: Record<Kind, { name: Pair; why: Pair }> = {
   courtShrine: c('आँगन का छोटा मंदिर', 'Small shrine in the court', 'इसकी नींव मिली है, और कुछ पता नहीं।', 'Its base was found. Nothing more is known.'),
   well: c('कुआँ', 'Well', 'एक वर्णन में कोने में कुआँ है, दूसरे में कोई कुआँ नहीं मिला। हमें पक्का पता नहीं।', 'One account has a well in a corner, another says none was found. We are not sure.'),
   lamp: c('दीया', 'Lamp', 'यह हमारा अंदाज़ा है।', 'This is our guess.'),
+  street: c('चौड़ा रास्ता', 'The wide way', 'विहारों और मंदिरों के बीच क़रीब तीस मीटर चौड़ा रास्ता मिला है।', 'A way about thirty metres wide was found between monasteries and temples.'),
+  farMonastery: c('पड़ोस का विहार', 'Neighbouring monastery', 'यहाँ और भी विहार मिले हैं। हमने इन्हें केवल आकार में दिखाया है।', 'More monasteries were found here. We show only their mass.'),
+  farTemple: c('पड़ोस का मंदिर', 'Neighbouring temple', 'सामने मंदिरों की कतार मिली है। इनका रूप हमारा अंदाज़ा है।', 'A row of temples was found opposite. Their shape is our guess.'),
+  temple: c('बड़ा मंदिर', 'The great temple', 'यह सात बार बढ़ाया गया। हर इमारत का आकार हमारा अंदाज़ा है।', 'It was enlarged seven times. The size of each building is our guess.'),
+  libraryStone: c('सुनने का पत्थर', 'Listening stone', 'पुस्तकालय कहाँ था, यह खुदाई में नहीं मिला। यह पत्थर हमने रखा है।', 'No dig has found where the library stood. We placed this stone.'),
   ground: c('आँगन का फ़र्श', 'Courtyard floor', 'ईंटों का आँगन खुदाई में मिला।', 'The brick court was dug out.'),
 };
 

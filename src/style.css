@@ -57,3 +57,5 @@ body.sitting #leaf{transform:translateX(-50%) translateY(1rem)}
 #leaf,#lang,#legend{transition:opacity .8s,transform .8s}
 @media(max-width:420px){#leaf{gap:.35rem}#words{font-size:.95rem}#ways button{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+#ages{display:flex;gap:.6rem;align-items:center;flex:1 1 100%;font-size:.9rem}
+#age{flex:1;min-height:48px;accent-color:var(--madder);min-width:6rem}

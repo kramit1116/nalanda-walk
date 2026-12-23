@@ -41,6 +41,11 @@ export const S = {
   tourWell: t('आँगन के कोने का कुआँ। इसके होने पर वर्णन एकमत नहीं हैं।', 'A well in a corner of the court. The accounts do not agree that there was one.'),
   tourUp: t('ऊपर की मंज़िल। यात्रियों ने लिखा कि मंज़िलें थीं, कितनी, इस पर वे एक नहीं।', 'An upper floor. Travellers wrote there were storeys, but not the same number.'),
   tourGate: t('पश्चिम का दरवाज़ा। बाहर रास्ता और उस पार मंदिर थे।', 'The gate, on the west. Outside lay the way, and temples beyond it.'),
+  templeSlider: t('मंदिर की सात इमारतें', 'The temple’s seven buildings'),
+  templeAge: t('सात में से {n}वीं इमारत। हर नई इमारत ने पुरानी को अपने अंदर ले लिया।', 'Building {n} of seven. Each new one took the last inside itself.'),
+  tourStreet: t('पूर्व में विहार, पश्चिम में मंदिर, बीच में चौड़ा रास्ता।', 'Monasteries on the east, temples on the west, a wide way between.'),
+  tourTemple: t('बड़ा मंदिर। यह सात बार बनाया गया, हर बार पहले से बड़ा।', 'The great temple. It was built seven times, each larger than before.'),
+  tourField: t('पुस्तकालय कहाँ था, कोई नहीं जानता। पत्थर को छूकर सुनिए।', 'Where the library stood, nobody knows. Touch the stone to hear.'),
   otherLang: t('English', 'हिंदी'),
   noWebGL: t('यह फ़ोन तीन आयामों वाली तस्वीर नहीं बना पा रहा।', 'This device cannot draw the 3D view.'),
 } as const;

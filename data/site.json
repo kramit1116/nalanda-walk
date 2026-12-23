@@ -9,6 +9,9 @@
     "yijing": { "title": "Yijing (7th century), through a transcription", "url": "http://nalanda-insatiableinoffering.blogspot.com/2009/08/itsing-and-hwui-luns-description.html", "words": "three storeys, each about twelve feet high", "checked": false },
     "xuanzang": { "title": "Xuanzang (7th century), in Beal's translation", "url": "https://en.wikiquote.org/wiki/Xuanzang", "words": "the houses of the monks were four storeys in height; pillars painted red; roofs of tiles that reflect the light", "checked": false },
     "others": { "title": "Brick monasteries of the same age in eastern India", "url": "https://en.wikipedia.org/wiki/Ratnagiri,_Odisha", "words": "compared by us: brick walls, plaster, pillared verandahs around a square court", "checked": false },
+    "civil": { "title": "Civil Society magazine: Nothing like Nalanda", "url": "https://www.civilsocietyonline.com/travel/nothing-like-nalanda/", "words": "eight monasteries in one line, from Monastery 1, on the eastern side", "checked": false },
+    "wikipedia": { "title": "Wikipedia: Nalanda mahavihara", "url": "https://en.wikipedia.org/wiki/Nalanda_mahavihara", "words": "a way about 30 m wide, temples to the west, monasteries to the east", "checked": false },
+    "unesco": { "title": "UNESCO nomination of Nalanda (no. 1502)", "url": "https://whc.unesco.org/document/152813", "words": "a stupa that grew by seven successive phases", "checked": false },
     "ours": { "title": "Our guess, made to build the picture", "url": "", "words": "", "checked": false }
   },
   "values": {
@@ -22,7 +25,10 @@
     "storeysOtherAccount": { "value": 4, "source": "xuanzang" },
     "outerWall": { "value": 2, "source": "ours" },
     "cellWall": { "value": 1.1, "source": "ours" },
-    "postSpacing": { "value": 2.2, "source": "ours" }
+    "postSpacing": { "value": 2.2, "source": "ours" },
+    "streetWidth": { "value": 30, "source": "wikipedia" },
+    "templePhases": { "value": 7, "source": "unesco" },
+    "templeHeight": { "value": 30.5, "source": "ours" }
   },
   "claims": {
     "outerWall": { "there": [0, "maaih"], "size": [3, "ours"], "look": [0, "vagabond"] },
@@ -46,6 +52,11 @@
     "courtShrine": { "there": [0, "maaih"], "size": [3, "ours"], "look": [3, "ours"] },
     "well": { "there": [3, "srivijaya"], "size": [3, "ours"], "look": [2, "others"] },
     "lamp": { "there": [3, "ours"], "size": [3, "ours"], "look": [3, "ours"] },
+    "street": { "there": [0, "wikipedia"], "size": [0, "wikipedia"], "look": [3, "ours"] },
+    "farMonastery": { "there": [0, "civil"], "size": [3, "ours"], "look": [3, "ours"] },
+    "farTemple": { "there": [0, "wikipedia"], "size": [3, "ours"], "look": [3, "ours"] },
+    "temple": { "there": [0, "unesco"], "size": [3, "ours"], "look": [3, "ours"] },
+    "libraryStone": { "there": [3, "ours"], "size": [3, "ours"], "look": [3, "ours"] },
     "ground": { "there": [0, "maaih"], "size": [2, "studiomatrx"], "look": [0, "vagabond"] }
   }
 }

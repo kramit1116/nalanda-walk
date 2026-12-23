@@ -1,30 +1,31 @@
 // One material does it all: the rising (the same sum as core/rise.ts), the brick courses, the plaster
 // that belongs only to the past, and the drawing that shows how sure we are.
 import { Color, type IUniform, type Material, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking, Vector2 } from 'three';
-import { COURSE, FULL, REACH } from '../core/rise.ts';
+import { COURSE, FULL, REACH, TALL } from '../core/rise.ts';
 import { COLOUR } from './geometry.ts';
 
 export interface Uniforms {
   [name: string]: IUniform;
   rise: { value: number };
   know: { value: number };
+  age: { value: number };
   eye: { value: Vector2 };
 }
 
-export const uniforms = (): Uniforms => ({ rise: { value: 0 }, know: { value: 0 }, eye: { value: new Vector2() } });
+export const uniforms = (): Uniforms => ({ rise: { value: 0 }, know: { value: 0 }, age: { value: 7 }, eye: { value: new Vector2() } });
 
 const float = (n: number) => n.toFixed(4);
 
 const VERTEX_HEAD = `
 attribute vec4 aPart; attribute vec4 aInfo; attribute vec4 aFace;
-uniform float rise; uniform vec2 eye;
+uniform float rise; uniform float age; uniform vec2 eye;
 varying vec4 vInfo; varying vec4 vFace; varying float vRuin; varying vec3 vW; varying vec3 vN2; varying float vRise; varying float vEdge;`;
 const VERTEX = `
   float far = min(distance(aPart.zw, eye) / ${float(REACH)}, 1.0);
   float r = clamp(rise * 2.0 - far, 0.0, 1.0); r = r * r * (3.0 - 2.0 * r);
-  float cut = floor((aPart.y + (${float(FULL)} - aPart.y) * r) / ${float(COURSE)} + 0.001) * ${float(COURSE)};
+  float cut = floor((aPart.y + ((aInfo.w > 0.5 ? ${float(TALL)} : ${float(FULL)}) - aPart.y) * r) / ${float(COURSE)} + 0.001) * ${float(COURSE)};
   vN2 = normal; vInfo = aInfo; vFace = aFace; vRuin = aPart.y; vRise = r;
-  if (aPart.x >= cut - 0.001) transformed = vec3(0.0, -30.0, 0.0);
+  if (aPart.x >= cut - 0.001 || aInfo.w > age + 0.5) transformed = vec3(0.0, -30.0, 0.0);
   else transformed.y = min(transformed.y, cut);
   // The lamplit line along the top of a wall that is still growing.
   vEdge = (r > 0.01 && r < 0.985) ? cut - transformed.y : 9.0;

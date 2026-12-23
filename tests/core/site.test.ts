@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { cellsPerFloor, COURT, H, monastery, OUT, START, VER } from '../../src/core/monastery.ts';
+import { precinct } from '../../src/core/precinct.ts';
 import { cutAt, topAt } from '../../src/core/rise.ts';
 import { CLAIMS, SOURCES, V, VALUE_SOURCES, weakest } from '../../src/core/site.ts';
 
-const parts = monastery();
+const parts = [...monastery(), ...precinct()];
 const eye = { x: START.x, z: START.z };
 
 describe('nothing without a reason', () => {
@@ -49,7 +50,7 @@ describe('the plan', () => {
   });
 
   it('has no solid inside another, among the ground walls', () => {
-    const walls = parts.filter((p) => p.y0 < 2 && ['outerWall', 'cellWall'].includes(p.kind));
+    const walls = monastery().filter((p) => p.y0 < 2 && ['outerWall', 'cellWall'].includes(p.kind));
     const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.min(a1, b1) - Math.max(a0, b0);
     let bad = 0;
     for (let i = 0; i < walls.length; i++) {
@@ -90,5 +91,21 @@ describe('the rising', () => {
         last = c;
       }
     }
+  });
+});
+
+describe('the great temple', () => {
+  const temple = precinct().filter((p) => p.kind === 'temple');
+  it('is seven buildings, each holding the one before it', () => {
+    expect(new Set(temple.map((p) => p.phase)).size).toBe(V.templePhases);
+    for (let k = 2; k <= 7; k++) {
+      const older = temple.find((p) => p.phase === k - 1)!, newer = temple.find((p) => p.phase === k)!;
+      expect(newer.x0).toBeLessThan(older.x0);
+      expect(newer.y1).toBeGreaterThan(older.y1);
+    }
+    expect(Math.max(...temple.map((p) => p.y1))).toBeCloseTo(V.templeHeight);
+  });
+  it('shows only the buildings that existed by then', () => {
+    for (const p of temple) expect(topAt(p, 1, eye, 3) === null).toBe(p.phase! > 3);
   });
 });

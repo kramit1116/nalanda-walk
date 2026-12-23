@@ -5,6 +5,7 @@ import {
 } from 'three';
 import { monastery } from '../core/monastery.ts';
 import { noise } from '../core/parts.ts';
+import { precinct } from '../core/precinct.ts';
 import { build } from './geometry.ts';
 import { materials, uniforms } from './material.ts';
 
@@ -48,13 +49,13 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   const sun = new DirectionalLight();
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 10, far: 180 });
+  Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 1, far: 220 });
   sun.shadow.bias = -0.0008;
   sun.shadow.normalBias = 0.05;
   scene.add(sun);
 
   const u = uniforms();
-  const parts = monastery();
+  const parts = [...monastery(), ...precinct()];
   const { surface, depth } = materials(u);
   const mesh = new Mesh(build(parts), surface);
   mesh.castShadow = mesh.receiveShadow = true;
@@ -144,7 +145,7 @@ function trees(): InstancedMesh {
   const colour = new Color();
   let k = 0;
   for (let i = 0; k < count && i < 4000; i++) {
-    const a = i * 2.39996, r = 55 + ((i * 37) % 190) + noise(i * 0.3, 1) * 20;
+    const a = i * 2.39996, r = 122 + ((i * 37) % 170) + noise(i * 0.3, 1) * 20;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (noise(x * 0.03 + 9, z * 0.03) < 0.45) continue;
     const s = 2 + noise(i * 1.7, 5) * 3.5;

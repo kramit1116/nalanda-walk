@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CARDS } from '../../src/cards.ts';
+import { TOUR } from '../../src/core/tour.ts';
 // @ts-expect-error a plain script shared with the tools
 import { serve } from '../../tools/serve.mjs';
 
@@ -112,15 +113,15 @@ describe('walking, being led and sitting', () => {
     const { page, errors } = await open('lang=en&rise=1', { width: 800, height: 600 });
     await page.click('#led');
     const seen = new Set<string>();
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < TOUR.length; i++) {
       await expect.poll(async () => { const s = (await page.locator('#words').textContent())!; return seen.has(s) ? '' : s; }, { timeout: 30000 }).not.toBe('');
       await page.waitForTimeout(300);
       seen.add((await page.locator('#words').textContent())!);
-      if (i < 6) await page.click('#onward');
+      if (i < TOUR.length - 1) await page.click('#onward');
     }
     await page.click('#stop');
     await expect.poll(() => page.locator('#controls').isVisible()).toBe(true);
-    expect(seen.size).toBe(7);
+    expect(seen.size).toBe(TOUR.length);
     expect(errors).toEqual([]);
   });
 

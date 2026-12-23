@@ -8,17 +8,17 @@ export const RADIUS = 0.28;
 export const STEP = 0.5;
 const HEAD = 1.7;
 /** Nobody is led further than this from the middle of the court. */
-export const BOUND = 48;
+export const BOUND = 112;
 const CELL = 4;
 
 interface Standing { p: Part; top: number }
 
 /** What stands at this moment, sorted into squares of ground so that a step looks at few things. */
-export function ground(parts: Part[], rise: number, eye: { x: number; z: number }) {
+export function ground(parts: Part[], rise: number, eye: { x: number; z: number }, age = 7) {
   const grid = new Map<number, Standing[]>();
   const key = (i: number, j: number) => i * 1000 + j;
   for (const p of parts) {
-    const top = topAt(p, rise, eye);
+    const top = topAt(p, rise, eye, age);
     if (top === null) continue;
     for (let i = Math.floor((p.x0 - RADIUS) / CELL); i <= Math.floor((p.x1 + RADIUS) / CELL); i++) {
       for (let j = Math.floor((p.z0 - RADIUS) / CELL); j <= Math.floor((p.z1 + RADIUS) / CELL); j++) {

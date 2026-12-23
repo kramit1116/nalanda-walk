@@ -11,6 +11,8 @@ export interface Part {
   ruin: number;
   /** Set on a short length of a longer wall: the axis the wall runs along, so no seam is drawn across it. */
   run?: 'x' | 'z';
+  /** For the great temple: which of its seven buildings this belongs to, the oldest first. */
+  phase?: number;
 }
 
 /** A small repeatable noise, so the ruin is the same ruin every visit. */

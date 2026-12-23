@@ -1,8 +1,9 @@
+import { precinct } from '../../src/core/precinct.ts';
 import { describe, expect, it } from 'vitest';
 import { H, monastery, OUT, START } from '../../src/core/monastery.ts';
 import { BOUND, ground, STEP, type Walker } from '../../src/core/walk.ts';
 
-const parts = monastery();
+const parts = [...monastery(), ...precinct()];
 const eye = { x: START.x, z: START.z };
 const start: Walker = { x: START.x, y: 0, z: START.z };
 
@@ -40,6 +41,8 @@ describe('walking', () => {
     at = g.settle({ x: 0, y: 0, z: 0 });
     for (let i = 0; i < 600; i++) at = g.move(at, -0.1, 0);
     expect(at.x).toBeLessThan(-OUT - 3);
+    // And out on the wide way they can go on to the temples.
+    expect(Math.hypot(at.x, at.z)).toBeLessThanOrEqual(BOUND);
   });
 
   it('climbs the stair to the upper floor', () => {

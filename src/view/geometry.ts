@@ -24,7 +24,7 @@ export function build(parts: Part[]): BufferGeometry {
       nor.set([normal.getX(i), normal.getY(i), normal.getZ(i)], at * 3);
       col.set([c.r, c.g, c.b], at * 3);
       part.set([p.y0, p.ruin, (p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2], at * 4);
-      info.set([level, ID[p.material], CLAIMS[p.kind].there.level, 0], at * 4);
+      info.set([level, ID[p.material], CLAIMS[p.kind].there.level, p.phase ?? 0], at * 4);
       // Where on its face this corner is, in metres, and how large the face is: for drawing outlines.
       const nx = normal.getX(i), ny = normal.getY(i);
       const su = nx ? p.z1 - p.z0 : p.x1 - p.x0;

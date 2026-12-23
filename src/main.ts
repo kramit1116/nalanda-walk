@@ -2,6 +2,7 @@ import './style.css';
 import { START, H } from './core/monastery.ts';
 import { hit } from './core/pick.ts';
 import { clamp } from './core/rise.ts';
+import { TEMPLE } from './core/precinct.ts';
 import { TOUR } from './core/tour.ts';
 import { ground, type Walker } from './core/walk.ts';
 import { type Key, type Lang, say } from './strings.ts';
@@ -42,6 +43,8 @@ function speakPage() {
   words.textContent = t(message);
   holdButton.replaceChildren(t('hold'), document.createElement('i'));
   slider.setAttribute('aria-label', t('slider'));
+  $('age').setAttribute('aria-label', t('templeSlider'));
+  $('age-label').textContent = t('templeSlider');
   $('sure').textContent = t('sure');
   $('led').textContent = t('led');
   $('sit').textContent = t('sit');
@@ -85,15 +88,17 @@ function run(w: ReturnType<typeof makeWorld>) {
   let target: { x: number; z: number } | null = null;
   const keys = new Set<string>();
   const eye = { x: number('x', START.x), z: number('z', START.z) };
+  /** Which of the temple's buildings is shown, 1 (oldest) to 7 (all of them). */
+  let age = number('age', 7);
   let at: Walker = { x: eye.x, y: 0, z: eye.z };
   let height = EYE;
-  let land = ground(w.parts, rise, eye);
+  let land = ground(w.parts, rise, eye, age);
   w.uniforms.eye.value.set(eye.x, eye.z);
 
   /** The walls have changed: what can be walked on has too. */
   const rebuild = () => {
     w.uniforms.eye.value.set(eye.x, eye.z);
-    land = ground(w.parts, rise, eye);
+    land = ground(w.parts, rise, eye, age);
     at = land.settle(at);
     w.shadows();
     dirty = true;
@@ -141,6 +146,14 @@ function run(w: ReturnType<typeof makeWorld>) {
     tell(cloth ? 'sureHelp' : 'walkHelp');
     sheet.legend(cloth);
     dirty = true;
+  });
+  const ages = $<HTMLInputElement>('age');
+  ages.addEventListener('input', () => {
+    age = Number(ages.value);
+    // Its buildings can only be told apart when they are whole.
+    if (rise < 1) { rise = 1; slider.value = '100'; }
+    words.textContent = t('templeAge').replace('{n}', String(age));
+    rebuild();
   });
   $('hour').addEventListener('click', () => {
     const order: Hour[] = ['dawn', 'noon', 'evening', 'night'];
@@ -255,7 +268,7 @@ function run(w: ReturnType<typeof makeWorld>) {
   /** A touch on the picture: a question while the cloth is on, otherwise "take me there". */
   function ask(nx: number, ny: number) {
     const ray = w.rayAt(nx, ny);
-    const found = hit(w.parts, ray, rise, eye);
+    const found = hit(w.parts, ray, rise, eye, age);
     if (cloth || nx === 0) {
       if (found) sheet.show(found.part.kind);
       return;
@@ -328,6 +341,15 @@ function run(w: ReturnType<typeof makeWorld>) {
     }
   }
 
+  let nearTemple = false;
+  const temple = () => {
+    const near = Math.hypot(at.x - TEMPLE.x, at.z - TEMPLE.z) < 55;
+    if (near === nearTemple) return;
+    nearTemple = near;
+    $('ages').hidden = !near;
+    if (!near && age !== 7) { age = 7; ages.value = '7'; rebuild(); }
+  };
+
   let last = performance.now();
   let sunMoved = 0;
   const frame = (now: number) => {
@@ -348,6 +370,7 @@ function run(w: ReturnType<typeof makeWorld>) {
       dirty = true;
     }
     walk(dt);
+    temple();
     if (tour && !tour.moving) {
       tour.left -= dt;
       if (tour.left <= 0 && tour.at + 1 < TOUR.length) show(tour.at + 1);
@@ -365,6 +388,7 @@ function run(w: ReturnType<typeof makeWorld>) {
     if (dirty) {
       w.uniforms.rise.value = rise;
       w.uniforms.know.value = know;
+      w.uniforms.age.value = age;
       w.camera.position.set(at.x, height, at.z);
       w.camera.rotation.set(pitch, yaw, 0);
       holdButton.style.setProperty('--rise', rise.toFixed(3));
