@@ -101,9 +101,12 @@ export function monastery(): Part[] {
 
       // The floor above: over the verandah and the cells.
       const span = ends ? IN2 : VER - V.verandah - 0.3;
-      for (let u = -span; u < span - 0.01; u += 4.4) {
+      // The south-west corner is left open for the stair.
+      const from = side === 'south' ? -(VER + 0.45) : -span;
+      for (let u = from; u < span - 0.01; u += 4.4) {
         place(side, 'floor', 'wood', u, Math.min(span, u + 4.4), top, y + H, COURT - 0.3, IN2, 0);
       }
+      if (side === 'south') place(side, 'floor', 'wood', -IN2, from, top, y + H, COURT - 0.3, VER + 0.45, 0);
 
       // Beams under the floor, across the verandah.
       for (let u = -COURT + 1.1; u < COURT - 0.5; u += 1.1) {
@@ -111,7 +114,8 @@ export function monastery(): Part[] {
       }
 
       // Posts at the edge of the verandah.
-      const posts = Math.round((2 * COURT) / V.postSpacing);
+      // An odd number of gaps, so that the middle of each side is a way through.
+      const posts = Math.round((2 * COURT) / V.postSpacing) | 1;
       for (let i = 0; i <= posts; i++) {
         const u = -COURT + (i * 2 * COURT) / posts;
         // The corner post belongs to the north and south sides.
@@ -136,7 +140,7 @@ export function monastery(): Part[] {
 
       // A low wall carries the stone post bases, with a way down into the court in the middle.
       if (!upper) {
-        for (const [a, b] of [[-COURT - 0.25, -1.3], [1.3, COURT + 0.25]] as const) {
+        for (const [a, b] of [[-COURT - 0.25, -0.73], [0.73, COURT + 0.25]] as const) {
           if (ends) place(side, 'parapet', 'brick', a, b, 0, 0.45, COURT - 0.25, COURT + 0.25, 0.45);
           else place(side, 'parapet', 'brick', Math.max(a, -COURT + 0.25), Math.min(b, COURT - 0.25), 0, 0.45, COURT - 0.25, COURT + 0.25, 0.45);
         }
@@ -157,16 +161,16 @@ export function monastery(): Part[] {
 
   // The stair in the south-west corner: two flights and a landing.
   const sx = -(VER + 0.45), sz = VER + 0.45;
-  const wide = (IN2 - sz) / 2;
+  const wide = (IN2 + sx) / 2;
   const rise = H / 20;
+  const step = (x0: number, x1: number, z0: number, z1: number, y1: number) =>
+    parts.push({ kind: 'stair', material: 'brick', x0, x1, y0: Math.max(0, y1 - 0.5), y1, z0, z1, ruin: y1 < 1.2 ? y1 : 0 });
+  const landing = sz + 3;
   for (let i = 0; i < 10; i++) {
-    const t = 0.28 * i;
-    const step = (x0: number, x1: number, z0: number, z1: number, y1: number) =>
-      parts.push({ kind: 'stair', material: 'brick', x0, x1, y0: Math.max(0, y1 - 0.5), y1, z0, z1, ruin: y1 < 1.2 ? y1 : 0 });
-    step(sx - t - 0.28, sx - t, sz, sz + wide, rise * (i + 1));
-    step(sx - 2.8 + t, sx - 2.52 + t, sz + wide, sz + 2 * wide, rise * (i + 11));
+    step(sx - wide, sx, sz + 0.2 + 0.28 * i, sz + 0.48 + 0.28 * i, rise * (i + 1));
+    step(-IN2, sx - wide, i === 9 ? sz : landing - 0.28 * (i + 1), landing - 0.28 * i, rise * (i + 11));
   }
-  parts.push({ kind: 'stair', material: 'brick', x0: -IN2, x1: sx - 2.8, y0: H / 2 - 0.3, y1: H / 2, z0: sz, z1: IN2, ruin: 0 });
+  parts.push({ kind: 'stair', material: 'brick', x0: -IN2, x1: sx, y0: H / 2 - 0.3, y1: H / 2, z0: landing, z1: IN2, ruin: 0 });
 
   // The shrine: its chamber runs back into the wall. The base that was found is empty.
   parts.push({ kind: 'pedestal', material: 'stone', x0: IN2 - 1.3, x1: IN2 - 0.1, y0: 0, y1: 0.9, z0: -1.1, z1: 1.1, ruin: 0.9 });

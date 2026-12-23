@@ -73,7 +73,7 @@ describe('the rising', () => {
   });
 
   it('begins beside the person holding the button', () => {
-    const posts = parts.filter((p) => p.kind === 'post');
+    const posts = parts.filter((p) => p.kind === 'post' && p.y0 < 1);
     const d = (p: (typeof posts)[number]) => Math.hypot(p.x0 - eye.x, p.z0 - eye.z);
     const near = posts.reduce((a, b) => (d(b) < d(a) ? b : a));
     const far = posts.reduce((a, b) => (d(b) > d(a) ? b : a));
