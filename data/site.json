@@ -27,7 +27,7 @@
   "claims": {
     "outerWall": { "there": [0, "maaih"], "size": [3, "ours"], "look": [0, "vagabond"] },
     "outerWallUpper": { "there": [1, "yijing"], "size": [3, "ours"], "look": [2, "others"] },
-    "cellWall": { "there": [0, "maaih"], "size": [2, "hiddenroutes"], "look": [0, "maaih"] },
+    "cellWall": { "there": [0, "maaih"], "size": [2, "hiddenroutes"], "look": [2, "others"] },
     "cellWallUpper": { "there": [1, "yijing"], "size": [2, "hiddenroutes"], "look": [2, "others"] },
     "cellDoor": { "there": [0, "maaih"], "size": [3, "ours"], "look": [3, "ours"] },
     "bed": { "there": [0, "maaih"], "size": [3, "ours"], "look": [0, "maaih"] },

@@ -18,7 +18,7 @@ export type Side = 'north' | 'east' | 'south' | 'west';
 const SIDES: Side[] = ['north', 'east', 'south', 'west'];
 
 /** Where a visit begins: under the lost verandah, on the north side, looking down its length. */
-export const START = { x: -10, z: -(VER - 1.0), yaw: -1.78, pitch: -0.03 };
+export const START = { x: -10.35, z: -(VER - 0.55), yaw: -2.02, pitch: 0 };
 
 /** How high the old walls still stand near a point. Nobody measured this: it is our guess. */
 export function ruinHeight(x: number, z: number): number {
@@ -87,6 +87,10 @@ export function monastery(): Part[] {
         wall(side, cellKind, 'plaster', c - PITCH / 2, c - half, floor, VER, IN1);
         wall(side, cellKind, 'plaster', c + half, c + PITCH / 2, floor, VER, IN1);
         place(side, 'cellDoor', 'wood', c - half, c + half, y + (open ? 2.6 : 2.1), top, VER, IN1, 0);
+        // A wooden frame, a little proud of the plaster.
+        const lintel = y + (open ? 2.6 : 2.1);
+        for (const [a, b] of [[c - half - 0.02, c - half + 0.11], [c + half - 0.11, c + half + 0.02]] as const) place(side, 'cellDoor', 'wood', a, b, y, lintel, VER - 0.05, VER + 0.2, 0);
+        place(side, 'cellDoor', 'wood', c - half - 0.14, c + half + 0.14, lintel, lintel + 0.16, VER - 0.07, VER, 0);
         if (open) continue;
         // A brick bed along the back of the cell.
         place(side, 'bed', 'brick', c - 1.6, c - 0.5, y, y + 0.45, IN2 - 2.1, IN2, upper ? 0 : 0.45);
@@ -100,6 +104,11 @@ export function monastery(): Part[] {
         place(side, 'floor', 'wood', u, Math.min(span, u + 4.4), top, y + H, COURT - 0.3, IN2, 0);
       }
 
+      // Beams under the floor, across the verandah.
+      for (let u = -COURT + 1.1; u < COURT - 0.5; u += 1.1) {
+        place(side, 'floor', 'wood', u - 0.08, u + 0.08, top - 0.16, top, COURT, VER, 0);
+      }
+
       // Posts at the edge of the verandah.
       const posts = Math.round((2 * COURT) / V.postSpacing);
       for (let i = 0; i <= posts; i++) {
@@ -109,6 +118,8 @@ export function monastery(): Part[] {
         if (!upper) {
           place(side, 'postBase', 'stone', u - 0.3, u + 0.3, 0.45, 0.675, COURT - 0.3, COURT + 0.3, 0.675);
           place(side, 'post', 'wood', u - 0.16, u + 0.16, 0.675, top, COURT - 0.16, COURT + 0.16, 0);
+          place(side, 'post', 'wood', u - 0.34, u + 0.34, top - 0.22, top, COURT - 0.2, COURT + 0.2, 0);
+          place(side, 'post', 'wood', u - 0.23, u + 0.23, top - 0.4, top - 0.22, COURT - 0.18, COURT + 0.18, 0);
         } else {
           place(side, 'postUpper', 'wood', u - 0.16, u + 0.16, y, top, COURT - 0.16, COURT + 0.16, 0);
           if (i < posts) {

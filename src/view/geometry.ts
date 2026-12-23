@@ -1,0 +1,38 @@
+// All the parts in one mesh. Each corner carries its own part's story, so the card can do the rest.
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color } from 'three';
+import type { Material, Part } from '../core/parts.ts';
+import { weakest } from '../core/site.ts';
+
+export const COLOUR: Record<Material, string> = {
+  brick: '#b0806a', plaster: '#ead9b4', wood: '#96503c', tile: '#a5715c', stone: '#8f897c', lamp: '#ffc46b', earth: '#9d8060',
+};
+const ID: Record<Material, number> = { brick: 0, plaster: 1, wood: 2, tile: 3, stone: 4, lamp: 5, earth: 6 };
+
+export function build(parts: Part[]): BufferGeometry {
+  const unit = new BoxGeometry(1, 1, 1).toNonIndexed();
+  const corner = unit.getAttribute('position'), normal = unit.getAttribute('normal');
+  const n = corner.count;
+  const pos = new Float32Array(parts.length * n * 3), nor = new Float32Array(pos.length), col = new Float32Array(pos.length);
+  const part = new Float32Array(parts.length * n * 4), info = new Float32Array(parts.length * n * 2);
+  parts.forEach((p, k) => {
+    const c = new Color(COLOUR[p.material]);
+    const level = weakest(p.kind);
+    for (let i = 0; i < n; i++) {
+      const at = k * n + i;
+      pos.set([corner.getX(i) > 0 ? p.x1 : p.x0, corner.getY(i) > 0 ? p.y1 : p.y0, corner.getZ(i) > 0 ? p.z1 : p.z0], at * 3);
+      nor.set([normal.getX(i), normal.getY(i), normal.getZ(i)], at * 3);
+      col.set([c.r, c.g, c.b], at * 3);
+      part.set([p.y0, p.ruin, (p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2], at * 4);
+      info.set([level, ID[p.material]], at * 2);
+    }
+  });
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(pos, 3));
+  g.setAttribute('normal', new BufferAttribute(nor, 3));
+  g.setAttribute('color', new BufferAttribute(col, 3));
+  g.setAttribute('aPart', new BufferAttribute(part, 4));
+  g.setAttribute('aInfo', new BufferAttribute(info, 2));
+  g.computeBoundingSphere();
+  unit.dispose();
+  return g;
+}
