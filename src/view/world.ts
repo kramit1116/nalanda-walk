@@ -1,7 +1,7 @@
 // The sky, the sun, the land, and the monastery standing in it.
 import {
   AgXToneMapping, BackSide, BufferAttribute, CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight, IcosahedronGeometry, InstancedMesh,
-  Matrix4, Mesh, MeshLambertMaterial, PerspectiveCamera, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer,
+  Matrix4, Mesh, MeshLambertMaterial, PerspectiveCamera, Raycaster, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { monastery } from '../core/monastery.ts';
 import { noise } from '../core/parts.ts';
@@ -69,7 +69,16 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     renderer.shadowMap.needsUpdate = true;
   }
 
-  return { renderer, scene, camera, uniforms: u, parts, resize, draw: () => renderer.render(scene, camera), shadows: () => { renderer.shadowMap.needsUpdate = true; } };
+  const caster = new Raycaster();
+  /** The line from the eye through a point of the picture, given as -1 to 1 across and up. */
+  function rayAt(nx: number, ny: number) {
+    camera.updateMatrixWorld();
+    caster.setFromCamera(new Vector2(nx, ny), camera);
+    const { origin: o, direction: d } = caster.ray;
+    return { x: o.x, y: o.y, z: o.z, dx: d.x, dy: d.y, dz: d.z };
+  }
+
+  return { rayAt, renderer, scene, camera, uniforms: u, parts, resize, draw: () => renderer.render(scene, camera), shadows: () => { renderer.shadowMap.needsUpdate = true; } };
 }
 
 /** Flat fields to the horizon, patched green and dust. */

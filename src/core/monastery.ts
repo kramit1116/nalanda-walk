@@ -51,6 +51,7 @@ export function monastery(): Part[] {
       const z = side === 'east' || side === 'west' ? mid : side === 'south' ? out : -out;
       const ruin = floor === 0 && y0 < 0.5 ? ruinHeight(x, z) : 0;
       place(side, kind, material, a, b, y0, y1, c, d, ruin);
+      if (n > 1) parts[parts.length - 1]!.run = (side === 'north' || side === 'south') === alongU ? 'x' : 'z';
     }
   }
 

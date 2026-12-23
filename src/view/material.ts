@@ -16,14 +16,14 @@ export const uniforms = (): Uniforms => ({ rise: { value: 0 }, know: { value: 0 
 const float = (n: number) => n.toFixed(4);
 
 const VERTEX_HEAD = `
-attribute vec4 aPart; attribute vec2 aInfo;
+attribute vec4 aPart; attribute vec4 aInfo; attribute vec4 aFace;
 uniform float rise; uniform vec2 eye;
-varying vec2 vInfo; varying vec3 vW; varying vec3 vN2; varying float vRise; varying float vEdge;`;
+varying vec4 vInfo; varying vec4 vFace; varying float vRuin; varying vec3 vW; varying vec3 vN2; varying float vRise; varying float vEdge;`;
 const VERTEX = `
   float far = min(distance(aPart.zw, eye) / ${float(REACH)}, 1.0);
   float r = clamp(rise * 2.0 - far, 0.0, 1.0); r = r * r * (3.0 - 2.0 * r);
   float cut = floor((aPart.y + (${float(FULL)} - aPart.y) * r) / ${float(COURSE)} + 0.001) * ${float(COURSE)};
-  vN2 = normal; vInfo = aInfo; vRise = r;
+  vN2 = normal; vInfo = aInfo; vFace = aFace; vRuin = aPart.y; vRise = r;
   if (aPart.x >= cut - 0.001) transformed = vec3(0.0, -30.0, 0.0);
   else transformed.y = min(transformed.y, cut);
   // The lamplit line along the top of a wall that is still growing.
@@ -57,16 +57,32 @@ const DRAWING = `
   if (know > 0.0) {
     // A different hand-drawn mark for each, never only a colour.
     vec2 p = abs(vN2.y) > 0.5 ? vW.xz : (abs(vN2.x) > 0.5 ? vW.zy : vW.xy);
-    float d = min(fwidth(p.x) + fwidth(p.y), 0.2);
-    vec3 paper = vec3(0.93, 0.87, 0.74), k; float ink;
+    float d = min(max(fwidth(p.x), fwidth(p.y)), 0.5);
+    // Far off, a pattern becomes its own average tone instead of shimmering.
+    float soft = smoothstep(0.035, 0.11, d);
+    vec3 paper = vec3(0.95, 0.80, 0.52), k; float ink;
     float level = floor(vInfo.x + 0.5);
-    if (level == 0.0) { k = vec3(0.32, 0.03, 0.005); ink = 1.0; }
-    else if (level == 1.0) { k = vec3(0.006, 0.07, 0.11); ink = 0.28 + 0.72 * (1.0 - smoothstep(0.0, 0.08 + d, abs(fract((p.x + p.y) * 2.4) - 0.5))); }
-    else if (level == 2.0) { k = vec3(0.26, 0.14, 0.012); vec2 c = fract(p * 3.2) - 0.5; ink = 0.14 + 0.86 * (1.0 - smoothstep(0.2, 0.2 + d * 3.0, length(c))); }
-    else { k = vec3(0.17, 0.15, 0.13); ink = 0.07; }
-    vec3 lit = outgoingLight / max(diffuseColor.rgb, vec3(0.03));
-    float shade = clamp(0.55 + 0.35 * dot(lit, vec3(0.2126, 0.7152, 0.0722)), 0.5, 1.08);
-    outgoingLight = mix(outgoingLight, mix(paper, k, ink) * shade, know);
+    // What still stands in the ground today was found there: drawn solid, brick by brick.
+    bool found = vInfo.z < 0.5 && vRuin > 0.0 && vW.y <= vRuin + 0.01;
+    if (found) {
+      vec2 b = p / vec2(0.3, ${float(COURSE)}); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 f = fract(b);
+      if (floor(vInfo.y + 0.5) == 6.0) { b = p / 0.36; b.x += 0.5 * mod(floor(b.y), 2.0); f = fract(b); }
+      k = vec3(0.30, 0.025, 0.004);
+      ink = mix(min(smoothstep(0.0, 0.08, f.x), smoothstep(0.0, 0.14, f.y)), 0.85, soft);
+      if (floor(vInfo.y + 0.5) == 6.0) ink *= 0.55;
+    }
+    else if (level == 0.0) { k = vec3(0.30, 0.025, 0.004); ink = 1.0; }
+    else if (level == 1.0) { k = vec3(0.004, 0.055, 0.10); ink = mix(1.0 - smoothstep(0.2, 0.2 + d * 3.0, abs(fract((p.x + p.y) * 4.0) - 0.5)), 0.45, soft); }
+    else if (level == 2.0) { k = vec3(0.22, 0.11, 0.006); vec2 c = fract(p * 6.0) - 0.5; ink = mix(1.0 - smoothstep(0.24, 0.24 + d * 6.0, length(c)), 0.3, soft); }
+    else { k = paper; ink = 0.0; }
+    // A steady drawn light, so each face of a thing can be told from the next.
+    float shade = vN2.y > 0.5 ? 1.0 : (vN2.y < -0.5 ? 0.62 : (vN2.x < -0.5 ? 0.92 : (vN2.x > 0.5 ? 0.7 : (vN2.z > 0.5 ? 0.84 : 0.76))));
+    vec3 drawn = mix(paper, k, ink) * shade;
+    // The outline, in ink. It is nearly all a guess has.
+    float edge = min(min(vFace.x, vFace.z - vFace.x), min(vFace.y, vFace.w - vFace.y));
+    float line = 1.0 - smoothstep(d * 0.7, d * 1.6 + 0.004, edge);
+    if (floor(vInfo.y + 0.5) != 6.0) drawn = mix(drawn, vec3(0.045, 0.028, 0.016), line * (1.0 - 0.6 * soft) * 0.9);
+    outgoingLight = mix(outgoingLight, drawn, know);
   }
   float glow = smoothstep(0.45, 0.0, vEdge);
   outgoingLight += vec3(1.0, 0.55, 0.16) * glow * 0.85;
@@ -80,7 +96,7 @@ function patch(material: Material, u: Uniforms, colour: boolean) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTEX}`);
     if (!colour) return;
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `uniform float know; uniform vec3 brickColour;\nvarying vec2 vInfo; varying vec3 vW; varying vec3 vN2; varying float vRise; varying float vEdge;\n${NOISE}\nvoid main() {`)
+      .replace('void main() {', `uniform float know; uniform vec3 brickColour;\nvarying vec4 vInfo; varying vec4 vFace; varying float vRuin; varying vec3 vW; varying vec3 vN2; varying float vRise; varying float vEdge;\n${NOISE}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${COLOURING}`)
       .replace('#include <opaque_fragment>', `${DRAWING}\n#include <opaque_fragment>`);
   };

@@ -17,3 +17,33 @@ button{font:700 1.1rem/1.3 Martel,serif;min-height:48px;min-width:48px;cursor:po
 #hold i{position:absolute;left:0;bottom:0;height:.35rem;width:calc(var(--rise,0) * 100%);background:#ffc46b}
 #hold.down{filter:brightness(1.2)}
 @media(max-width:420px){#leaf{flex-direction:column;align-items:stretch;gap:.4rem;text-align:center;padding:.5rem}}
+#leaf{flex-wrap:wrap}
+#controls{display:flex;gap:.8rem;align-items:center;flex:1 1 100%}
+[hidden]{display:none!important}
+#slider{flex:1;min-width:8rem;min-height:48px;accent-color:var(--madder);background:transparent;cursor:pointer}
+#sure[aria-pressed=true]{background:var(--ink);color:var(--leaf)}
+#aim{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--ink);display:none;pointer-events:none}
+#world:focus-visible~#aim{display:block}
+#legend{position:fixed;left:.6rem;top:max(.6rem,env(safe-area-inset-top));background:var(--leaf);border-block:3px double #8a6a3a;border-radius:.2rem 1rem;padding:.6rem .8rem;max-width:min(19rem,calc(100% - 7.5rem));font-size:.9rem;line-height:1.35}
+#legend ul{list-style:none;display:grid;gap:.35rem}
+#legend li{display:flex;gap:.55rem;align-items:center}
+.mark{flex:none;width:1.7rem;height:1.7rem;border:2px solid var(--c);background-color:#eddebd}
+.mark.solid{--c:#99290f;background:var(--c)}
+.mark.ink{--c:#124d5c;background-image:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 7px)}
+.mark.dots{--c:#8c6b1f;background-image:radial-gradient(circle,var(--c) 2.6px,transparent 3px);background-size:8px 8px}
+.mark.empty{--c:#736b66}
+#legend button{margin-top:.5rem;width:100%;font-weight:400;font-size:.95rem}
+dialog{margin:auto auto max(.6rem,env(safe-area-inset-bottom));width:min(34rem,calc(100% - 1.2rem));max-height:78dvh;overflow-y:auto;color:var(--ink);background:var(--leaf);border:0;border-block:3px double #8a6a3a;border-radius:.2rem 1.4rem;padding:1rem 1.1rem}
+dialog::backdrop{background:rgba(26,21,18,.35)}
+dialog h2{font-size:1.3rem;line-height:1.35}
+dialog>p{margin-top:.5rem}
+dialog dl{margin-top:.7rem}
+dialog dl>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.6rem;padding:.55rem 0;border-top:1px dashed #8a6a3a}
+dialog dt{grid-column:1/-1;font-weight:700}
+dialog dd{margin:0}
+dialog dd .mark{display:block;margin-top:.15rem}
+dialog a{color:#124d5c;display:inline-flex;min-height:48px;align-items:center;overflow-wrap:anywhere}
+dialog small{display:block;font-size:.85rem}
+dialog .close{margin-top:.6rem;width:100%}
+dialog ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem;margin-top:.7rem}
+dialog ul button{width:100%;font-weight:400;text-align:left}

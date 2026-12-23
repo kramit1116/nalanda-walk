@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CARDS } from '../../src/cards.ts';
 // @ts-expect-error a plain script shared with the tools
 import { serve } from '../../tools/serve.mjs';
 
@@ -57,5 +58,36 @@ describe('the sound', () => {
   it('dulls the birds when the walls are up', () => {
     const report = JSON.parse(readFileSync('results/sound.json', 'utf8')) as { birdHighKept: number };
     expect(report.birdHighKept).toBeLessThan(0.5);
+  });
+});
+
+describe('how sure are we', () => {
+  it('lays the cloth, names its four marks, and answers three questions about a thing', async () => {
+    const { page, errors } = await open('lang=en&rise=1');
+    await page.click('#sure');
+    expect(await page.locator('#legend li').allTextContents()).toEqual(['Found in the ground', 'Someone who saw it wrote', 'Like other places of the time', 'Our guess']);
+    await page.locator('#world').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('dialog[open] dt').first().waitFor();
+    expect(await page.locator('dialog dt').allTextContents()).toEqual(['Was it there?', 'How big?', 'How did it look?']);
+    await page.click('dialog .close');
+    expect(errors).toEqual([]);
+  });
+
+  it('reaches every kind of thing by keyboard alone', async () => {
+    const { page } = await open('lang=en&know=1&rise=1');
+    await page.getByRole('button', { name: 'Everything here' }).focus();
+    await page.keyboard.press('Enter');
+    expect(await page.locator('dialog li button').count()).toBe(Object.keys(CARDS).length);
+    await page.locator('dialog li button').filter({ hasText: 'Red post' }).focus();
+    await page.keyboard.press('Enter');
+    expect(await page.locator('dialog h2').textContent()).toBe('Red post');
+    expect(await page.locator('dialog a').count()).toBeGreaterThan(0);
+  });
+
+  it('slides between ruin and whole once the walls have been seen', async () => {
+    const { page } = await open('rise=1');
+    await page.locator('#slider').fill('0');
+    await expect.poll(() => risen(page)).toBe(0);
   });
 });

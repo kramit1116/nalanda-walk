@@ -9,6 +9,8 @@ export interface Part {
   x0: number; x1: number; y0: number; y1: number; z0: number; z1: number;
   /** How high it still stands today, measured from the ground. 0 means nothing is left. */
   ruin: number;
+  /** Set on a short length of a longer wall: the axis the wall runs along, so no seam is drawn across it. */
+  run?: 'x' | 'z';
 }
 
 /** A small repeatable noise, so the ruin is the same ruin every visit. */

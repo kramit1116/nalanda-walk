@@ -11,10 +11,17 @@
   <body>
     <canvas id="world" tabindex="0"></canvas>
     <button id="lang" type="button"></button>
+    <div id="aim" aria-hidden="true"></div>
+    <section id="legend" hidden></section>
     <div id="leaf">
       <p id="words" aria-live="polite"></p>
       <button id="hold" type="button"></button>
+      <div id="controls" hidden>
+        <input id="slider" type="range" min="0" max="100" value="100" />
+        <button id="sure" type="button" aria-pressed="false"></button>
+      </div>
     </div>
+    <dialog id="card" aria-labelledby="card-name"></dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
