@@ -2,6 +2,7 @@
 import { CARDS, cardName, LEVELS, STANDING } from '../cards.ts';
 import type { Part } from '../core/parts.ts';
 import { CLAIMS, type Kind, SOURCES, weakest } from '../core/site.ts';
+import { type Stone, STONES } from '../core/stones.ts';
 import { type Key, type Lang, say } from '../strings.ts';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string> = {}, ...children: (Node | string)[]) {
@@ -51,12 +52,52 @@ export function makeSheet(legendBox: HTMLElement, card: HTMLDialogElement, lang:
     if (!card.open) card.showModal();
   }
 
+  const local = () => window.speechSynthesis?.getVoices().find((v) => v.localService && v.lang.toLowerCase().startsWith(lang()));
+  card.addEventListener('close', () => window.speechSynthesis?.cancel());
+
+  /** The words of a stone, each with its source. */
+  function words(stone: Stone) {
+    return el('ol', { class: 'lines' }, ...stone.lines.map((line) => {
+      const s = SOURCES[line.source]!;
+      return el('li', {}, el('p', {}, line[lang()]), el('small', {}, s.url ? el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, `${t('source')}: ${s.title}`) : s.title));
+    }));
+  }
+
+  function stone(s: Stone) {
+    window.speechSynthesis?.cancel();
+    const voice = local();
+    const read = button(t('readAloud'), () => {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(s.lines.map((line) => line[lang()]).join(' '));
+      u.voice = voice!;
+      u.lang = voice!.lang;
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }, 'close');
+    card.replaceChildren(el('h2', { id: 'card-name' }, s.title[lang()]), words(s), ...(voice ? [read] : []), close());
+    if (!card.open) card.showModal();
+  }
+
+  /** All six, for those who cannot walk to them. */
+  function stones() {
+    card.replaceChildren(el('h2', { id: 'card-name' }, t('listen')), el('ul', {}, ...STONES.map((s) => el('li', {}, button(s.title[lang()], () => stone(s))))), close());
+    if (!card.open) card.showModal();
+  }
+
+  /** Without three dimensions: the six stones as a plain page. */
+  function plain(box: HTMLElement) {
+    box.replaceChildren(el('h1', {}, t('title')), el('p', {}, t('noWebGL')), ...STONES.flatMap((s) => [el('h2', {}, s.title[lang()]), words(s)]));
+  }
+
   function legend(on: boolean) {
     legendBox.hidden = !on;
     legendBox.replaceChildren(el('ul', {}, ...LEVELS.map((l, i) => el('li', {}, mark(i), l[lang()]))), button(t('allThings'), all));
   }
 
   return {
+    stone,
+    stones,
+    plain,
     show,
     legend,
     open: () => card.open,

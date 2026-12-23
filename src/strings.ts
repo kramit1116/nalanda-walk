@@ -46,6 +46,8 @@ export const S = {
   tourStreet: t('पूर्व में विहार, पश्चिम में मंदिर, बीच में चौड़ा रास्ता।', 'Monasteries on the east, temples on the west, a wide way between.'),
   tourTemple: t('बड़ा मंदिर। यह सात बार बनाया गया, हर बार पहले से बड़ा।', 'The great temple. It was built seven times, each larger than before.'),
   tourField: t('पुस्तकालय कहाँ था, कोई नहीं जानता। पत्थर को छूकर सुनिए।', 'Where the library stood, nobody knows. Touch the stone to hear.'),
+  listen: t('सुनिए', 'Listen'),
+  readAloud: t('पढ़कर सुनाइए', 'Read it to me'),
   otherLang: t('English', 'हिंदी'),
   noWebGL: t('यह फ़ोन तीन आयामों वाली तस्वीर नहीं बना पा रहा।', 'This device cannot draw the 3D view.'),
 } as const;

@@ -5,7 +5,8 @@ import {
 } from 'three';
 import { monastery } from '../core/monastery.ts';
 import { noise } from '../core/parts.ts';
-import { precinct } from '../core/precinct.ts';
+import { precinct, stoneParts } from '../core/precinct.ts';
+import { STONES } from '../core/stones.ts';
 import { build } from './geometry.ts';
 import { materials, uniforms } from './material.ts';
 
@@ -55,7 +56,7 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   scene.add(sun);
 
   const u = uniforms();
-  const parts = [...monastery(), ...precinct()];
+  const parts = [...monastery(), ...precinct(), ...stoneParts(STONES)];
   const { surface, depth } = materials(u);
   const mesh = new Mesh(build(parts), surface);
   mesh.castShadow = mesh.receiveShadow = true;

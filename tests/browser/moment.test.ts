@@ -133,3 +133,26 @@ describe('walking, being led and sitting', () => {
     expect(await page.evaluate(() => document.body.classList.contains('sitting'))).toBe(false);
   });
 });
+
+describe('listening', () => {
+  it('reads a stone with a source beside each sentence, by keyboard', async () => {
+    const { page, errors } = await open('lang=en&rise=1');
+    await page.locator('#listen').focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'The library' }).focus();
+    await page.keyboard.press('Enter');
+    expect(await page.locator('dialog .lines li').count()).toBe(4);
+    expect(await page.locator('dialog .lines li small').count()).toBe(4);
+    expect(errors).toEqual([]);
+  });
+
+  it('is a plain page of words where there is no 3D', async () => {
+    const page = await browser.newPage();
+    await page.addInitScript('HTMLCanvasElement.prototype.getContext = () => null');
+    await page.goto(`${server.url}?lang=en`);
+    await page.getByRole('heading', { name: 'The bell and the pools' }).waitFor();
+    expect(await page.locator('#plain .lines li').count()).toBeGreaterThan(12);
+    await page.click('#lang');
+    await page.getByRole('heading', { name: 'घंटी और तालाब' }).waitFor();
+  });
+});

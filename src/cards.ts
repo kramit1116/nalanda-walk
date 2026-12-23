@@ -31,7 +31,7 @@ export const CARDS: Record<Kind, { name: Pair; why: Pair }> = {
   farMonastery: c('पड़ोस का विहार', 'Neighbouring monastery', 'यहाँ और भी विहार मिले हैं। हमने इन्हें केवल आकार में दिखाया है।', 'More monasteries were found here. We show only their mass.'),
   farTemple: c('पड़ोस का मंदिर', 'Neighbouring temple', 'सामने मंदिरों की कतार मिली है। इनका रूप हमारा अंदाज़ा है।', 'A row of temples was found opposite. Their shape is our guess.'),
   temple: c('बड़ा मंदिर', 'The great temple', 'यह सात बार बढ़ाया गया। हर इमारत का आकार हमारा अंदाज़ा है।', 'It was enlarged seven times. The size of each building is our guess.'),
-  libraryStone: c('सुनने का पत्थर', 'Listening stone', 'पुस्तकालय कहाँ था, यह खुदाई में नहीं मिला। यह पत्थर हमने रखा है।', 'No dig has found where the library stood. We placed this stone.'),
+  listeningStone: c('सुनने का पत्थर', 'Listening stone', 'ये पत्थर हमने रखे हैं। इन्हें छूकर उस जगह की बात सुनिए।', 'We placed these stones. Touch one to hear about its place.'),
   ground: c('आँगन का फ़र्श', 'Courtyard floor', 'ईंटों का आँगन खुदाई में मिला।', 'The brick court was dug out.'),
 };
 

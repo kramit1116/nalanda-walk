@@ -58,6 +58,12 @@ export function precinct(): Part[] {
     parts.push({ kind: 'temple', material: 'brick', x0: TEMPLE.x - 3, x1: TEMPLE.x + 3, y0: 0, y1: 0.55 * (i + 1), z0: TEMPLE.z - half - 0.55 * (24 - i), z1: TEMPLE.z - half - 0.55 * (23 - i), ruin: i < 16 ? Math.round((0.55 * (i + 1)) / 0.075) * 0.075 : 0, phase: phases });
   }
 
-  parts.push({ kind: 'libraryStone', material: 'stone', x0: FIELD.x - 0.6, x1: FIELD.x + 0.6, y0: 0, y1: 0.75, z0: FIELD.z - 0.25, z1: FIELD.z + 0.25, ruin: 0.75 });
   return parts;
 }
+
+/** A low grey stone with a small warm light on it, so it can be found. Low enough to step over. */
+export const stoneParts = (stones: { x: number; z: number }[]): Part[] =>
+  stones.flatMap((s) => [
+    { kind: 'listeningStone', material: 'stone', x0: s.x - 0.3, x1: s.x + 0.3, y0: 0, y1: 0.375, z0: s.z - 0.22, z1: s.z + 0.22, ruin: 0.375 },
+    { kind: 'listeningStone', material: 'lamp', x0: s.x - 0.07, x1: s.x + 0.07, y0: 0.375, y1: 0.45, z0: s.z - 0.07, z1: s.z + 0.07, ruin: 0.45 },
+  ]);

@@ -59,3 +59,12 @@ body.sitting #leaf{transform:translateX(-50%) translateY(1rem)}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 #ages{display:flex;gap:.6rem;align-items:center;flex:1 1 100%;font-size:.9rem}
 #age{flex:1;min-height:48px;accent-color:var(--madder);min-width:6rem}
+.lines{list-style:none;margin-top:.6rem}
+.lines li{padding:.55rem 0;border-top:1px dashed #8a6a3a}
+.lines p{font-size:1.1rem}
+body.flat,body.flat html{height:auto;overflow:auto;background:var(--leaf)}
+body.flat{overflow:auto}
+#plain{max-width:36rem;margin:0 auto;padding:4.5rem 1rem 2rem}
+#plain h2{margin-top:1.4rem;color:var(--madder)}
+#plain a{color:#124d5c;display:inline-flex;min-height:48px;align-items:center;font-size:.85rem}
+@media(min-width:900px){#leaf{width:min(62rem,calc(100% - 2rem))}#words{flex:1 1 100%}#controls{gap:.7rem}#slider{min-width:10rem}#ways{flex:2 1 30rem}#ages{flex:1 1 20rem}}

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { cellsPerFloor, COURT, H, monastery, OUT, START, VER } from '../../src/core/monastery.ts';
-import { precinct } from '../../src/core/precinct.ts';
+import { precinct, stoneParts } from '../../src/core/precinct.ts';
+import { STONES } from '../../src/core/stones.ts';
 import { cutAt, topAt } from '../../src/core/rise.ts';
 import { CLAIMS, SOURCES, V, VALUE_SOURCES, weakest } from '../../src/core/site.ts';
 
-const parts = [...monastery(), ...precinct()];
+const parts = [...monastery(), ...precinct(), ...stoneParts(STONES)];
 const eye = { x: START.x, z: START.z };
 
 describe('nothing without a reason', () => {

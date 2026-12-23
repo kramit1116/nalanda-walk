@@ -3,6 +3,7 @@ import { START, H } from './core/monastery.ts';
 import { hit } from './core/pick.ts';
 import { clamp } from './core/rise.ts';
 import { TEMPLE } from './core/precinct.ts';
+import { nearestStone } from './core/stones.ts';
 import { TOUR } from './core/tour.ts';
 import { ground, type Walker } from './core/walk.ts';
 import { type Key, type Lang, say } from './strings.ts';
@@ -47,6 +48,7 @@ function speakPage() {
   $('age-label').textContent = t('templeSlider');
   $('sure').textContent = t('sure');
   $('led').textContent = t('led');
+  $('listen').textContent = t('listen');
   $('sit').textContent = t('sit');
   $('court').textContent = t('toCourt');
   $('hour').textContent = `${t(hour)} ◐`;
@@ -56,6 +58,8 @@ function speakPage() {
   langButton.textContent = t('otherLang');
   langButton.lang = lang === 'hi' ? 'en' : 'hi';
   sheet.legend(cloth);
+  const page = $('plain');
+  if (!page.hidden) sheet.plain(page);
 }
 langButton.onclick = () => {
   lang = lang === 'hi' ? 'en' : 'hi';
@@ -68,7 +72,9 @@ try {
   world = makeWorld(canvas);
 } catch {
   message = 'noWebGL';
-  holdButton.hidden = true;
+  for (const id of ['world', 'leaf']) $(id).hidden = true;
+  $('plain').hidden = false;
+  document.body.classList.add('flat');
 }
 speakPage();
 if (world) run(world);
@@ -116,6 +122,7 @@ function run(w: ReturnType<typeof makeWorld>) {
     holdButton.hidden = true;
     controls.hidden = false;
     slider.value = String(Math.round(rise * 100));
+    if (message === 'holdHelp') tell('walkHelp');
     if (had) slider.focus({ preventScroll: true });
   };
   const press = (on: boolean) => {
@@ -169,6 +176,7 @@ function run(w: ReturnType<typeof makeWorld>) {
     height = at.y + EYE;
     dirty = true;
   };
+  $('listen').addEventListener('click', () => sheet.stones());
   $('court').addEventListener('click', () => {
     stand(-8, 2);
     yaw = -1.57;
@@ -269,6 +277,10 @@ function run(w: ReturnType<typeof makeWorld>) {
   function ask(nx: number, ny: number) {
     const ray = w.rayAt(nx, ny);
     const found = hit(w.parts, ray, rise, eye, age);
+    if (found?.part.kind === 'listeningStone' && !cloth) {
+      sheet.stone(nearestStone((found.part.x0 + found.part.x1) / 2, (found.part.z0 + found.part.z1) / 2));
+      return;
+    }
     if (cloth || nx === 0) {
       if (found) sheet.show(found.part.kind);
       return;
