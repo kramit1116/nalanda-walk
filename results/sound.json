@@ -1,0 +1,14 @@
+{
+  "measure": "sample channel 0, seconds 1 to 10, from view/sound.ts",
+  "open": {
+    "windRms": 0.00896,
+    "birdRms": 0.00823,
+    "birdHigh": 0.00153
+  },
+  "walls up": {
+    "windRms": 0.00366,
+    "birdRms": 0.00492,
+    "birdHigh": 0.0007
+  },
+  "birdHighKept": 0.46
+}
