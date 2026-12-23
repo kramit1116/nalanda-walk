@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/core",
     "e2e": "npm run build && vitest run tests/browser",
+    "measure": "npm run build && node --experimental-strip-types tools/measure.ts && node tools/sound.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run e2e"
   },
   "dependencies": {

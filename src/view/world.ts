@@ -116,7 +116,9 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     return { x: o.x, y: o.y, z: o.z, dx: d.x, dy: d.y, dz: d.z };
   }
 
-  return { setHour, rayAt, renderer, scene, camera, uniforms: u, parts, resize, draw: () => renderer.render(scene, camera), shadows: () => { renderer.shadowMap.needsUpdate = true; } };
+  const recompile = () => scene.traverse((o) => { if (o instanceof Mesh) (o.material as { needsUpdate: boolean }).needsUpdate = true; });
+
+  return { recompile, setHour, rayAt, renderer, scene, camera, uniforms: u, parts, resize, draw: () => renderer.render(scene, camera), shadows: () => { renderer.shadowMap.needsUpdate = true; } };
 }
 
 /** Flat fields to the horizon, patched green and dust. */
@@ -139,7 +141,7 @@ function land(): Mesh {
 
 /** A belt of mango and palm far off, so the walls have something to stand against. */
 function trees(): InstancedMesh {
-  const count = 700;
+  const count = 420;
   const crown = new IcosahedronGeometry(1, 1);
   const mesh = new InstancedMesh(crown, new MeshLambertMaterial({ color: '#ffffff', flatShading: true }), count);
   const m = new Matrix4();

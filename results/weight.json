@@ -1,0 +1,67 @@
+{
+  "budgetBytes": 1500000,
+  "bytes": 752868,
+  "gzipBytes": 294828,
+  "files": [
+    {
+      "file": "assets/index.css",
+      "bytes": 6104,
+      "gzip": 2050
+    },
+    {
+      "file": "assets/index.js",
+      "bytes": 607185,
+      "gzip": 156875
+    },
+    {
+      "file": "assets/martel-devanagari-400-normal.woff2",
+      "bytes": 45396,
+      "gzip": 45429
+    },
+    {
+      "file": "assets/martel-devanagari-700-normal.woff2",
+      "bytes": 46148,
+      "gzip": 46181
+    },
+    {
+      "file": "assets/martel-latin-400-normal.woff2",
+      "bytes": 18860,
+      "gzip": 18888
+    },
+    {
+      "file": "assets/martel-latin-700-normal.woff2",
+      "bytes": 19012,
+      "gzip": 19040
+    },
+    {
+      "file": "icon-192.png",
+      "bytes": 1655,
+      "gzip": 1408
+    },
+    {
+      "file": "icon-512.png",
+      "bytes": 4272,
+      "gzip": 2938
+    },
+    {
+      "file": "icon.svg",
+      "bytes": 378,
+      "gzip": 248
+    },
+    {
+      "file": "index.html",
+      "bytes": 1918,
+      "gzip": 775
+    },
+    {
+      "file": "manifest.webmanifest",
+      "bytes": 659,
+      "gzip": 340
+    },
+    {
+      "file": "sw.js",
+      "bytes": 1281,
+      "gzip": 656
+    }
+  ]
+}

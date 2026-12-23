@@ -156,3 +156,23 @@ describe('listening', () => {
     await page.getByRole('heading', { name: 'घंटी और तालाब' }).waitFor();
   });
 });
+
+describe('the measurements', () => {
+  const read = (name: string) => JSON.parse(readFileSync(`results/${name}.json`, 'utf8'));
+  it('stay inside the budgets', () => {
+    const views = read('views') as { budget: { triangles: number; calls: number }; worst: { triangles: number; calls: number }; views: unknown[] };
+    expect(views.views).toHaveLength(50);
+    expect(views.worst.triangles).toBeLessThanOrEqual(views.budget.triangles);
+    expect(views.worst.calls).toBeLessThanOrEqual(views.budget.calls);
+    const weight = read('weight') as { bytes: number; budgetBytes: number };
+    expect(weight.bytes).toBeLessThan(weight.budgetBytes);
+  });
+
+  it('works with no network after one visit', async () => {
+    const { page } = await open('lang=en');
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.context().setOffline(true);
+    await page.reload();
+    await page.waitForFunction(() => document.body.dataset.drawn !== undefined, null, { timeout: 90000 });
+  });
+});

@@ -12,6 +12,7 @@ import { makeSound, type Sound } from './view/sound.ts';
 import { EYE, type Hour, makeWorld } from './view/world.ts';
 
 const query = new URLSearchParams(location.search);
+if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('sw.js').catch(() => {});
 /** Seconds of holding from ruin to whole. */
 const SECONDS = 9;
 /** Metres a second on foot: a stroll. */
@@ -317,8 +318,9 @@ function run(w: ReturnType<typeof makeWorld>) {
   });
   canvas.addEventListener('pointercancel', () => { drag = null; });
 
+  let ratio = 1.75;
   const fit = () => {
-    w.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 1.75));
+    w.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, ratio));
     dirty = true;
   };
   addEventListener('resize', fit);
@@ -367,10 +369,28 @@ function run(w: ReturnType<typeof makeWorld>) {
     if (!near && age !== 7) { age = 7; ages.value = '7'; rebuild(); }
   };
 
+  // A slow phone gets a smaller picture, then no shadows. Judged only on frames that were drawn.
+  let quality = 0, slow = 0, seen = 0;
+  const judge = (ms: number) => {
+    seen++;
+    slow += ms;
+    if (seen < 40 || quality >= 2) return;
+    if (slow / seen > 42) {
+      quality++;
+      if (quality === 1) { ratio = 1; fit(); }
+      else { w.renderer.shadowMap.enabled = false; w.shadows(); w.recompile(); }
+      dirty = true;
+    }
+    seen = slow = 0;
+  };
+  let drewLast = false;
+
   let last = performance.now();
   let sunMoved = 0;
   const frame = (now: number) => {
     const dt = clamp((now - last) / 1000, 0, 0.1);
+    if (drewLast && now - last < 500) judge(now - last);
+    drewLast = dirty;
     last = now;
     if (fixed === null && controls.hidden && !tour) {
       // It can be let go at any moment, and it sinks back as it came.
@@ -411,6 +431,8 @@ function run(w: ReturnType<typeof makeWorld>) {
       holdButton.style.setProperty('--rise', rise.toFixed(3));
       w.draw();
       dirty = false;
+      document.body.dataset.quality = String(quality);
+      document.body.dataset.cost = `${w.renderer.info.render.triangles} ${w.renderer.info.render.calls}`;
       document.body.dataset.drawn = rise.toFixed(2);
       document.body.dataset.at = `${at.x.toFixed(2)} ${at.y.toFixed(2)} ${at.z.toFixed(2)}`;
     }
