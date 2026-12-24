@@ -52,7 +52,9 @@ const COLOURING = `
     diffuseColor.rgb *= 0.9 + 0.2 * n2(uvw * 1.3);
   }
   // Damp and dust gather at the foot of a wall.
-  diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 1.2, mod(vW.y, 3.65) + (vW.y < 0.02 ? 1.2 : 0.0)));`;
+  diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 1.2, vW.y < 0.02 ? 1.2 : vW.y));
+  // Old brick is never one colour across a great wall.
+  if (mat == 0.0 || mat == 1.0) diffuseColor.rgb *= 0.88 + 0.24 * n2(vec2(uvw.x * 0.16, uvw.y * 0.3));`;
 
 const DRAWING = `
   if (know > 0.0) {

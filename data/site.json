@@ -12,6 +12,7 @@
     "civil": { "title": "Civil Society magazine: Nothing like Nalanda", "url": "https://www.civilsocietyonline.com/travel/nothing-like-nalanda/", "words": "eight monasteries in one line, from Monastery 1, on the eastern side", "checked": false },
     "wikipedia": { "title": "Wikipedia: Nalanda mahavihara", "url": "https://en.wikipedia.org/wiki/Nalanda_mahavihara", "words": "a way about 30 m wide, temples to the west, monasteries to the east; burnt by Bakhtiyar Khilji around 1200, but kept working for some time after", "checked": false },
     "unesco": { "title": "UNESCO nomination of Nalanda (no. 1502)", "url": "https://whc.unesco.org/document/152813", "words": "a stupa that grew by seven successive phases", "checked": false },
+    "sastri": { "title": "Account of the excavations at Nalanda (in a collection of K. A. Nilakanta Sastri's books)", "url": "https://archive.org/download/K.A.NilakantaSastriBooks/K.%20A.%20Nilakanta%20Sastri/Nalanda_text.pdf", "words": "Temple 3 stands in a court of small votive stupas; a later remodelling had corner towers, three of them exposed, with niches holding stucco figures", "checked": false },
     "textbook": { "title": "Excerpt on Nalanda from the pilgrims' accounts (Macmillan textbook)", "url": "https://digfir-published.macmillanusa.com/strayersources3ehs/strayersources3ehs_ch4_11.html", "words": "Mahayana and the eighteen schools, and worldly books such as the Vedas; more than a hundred villages, two hundred in Yijing's time, giving rice, butter and milk; a bell for bathing in great pools", "checked": false },
     "wire": { "title": "The Wire: Did Bakhtiyar Khilji destroy Nalanda university?", "url": "https://thewire.in/history/did-bakhtiyar-khilji-destroy-nalanda-university", "words": "Tibetan accounts of a great library; historians disagree on who destroyed it; Dharmasvamin around 1235 found a teacher with about seventy students", "checked": false },
     "ours": { "title": "Our guess, made to build the picture", "url": "", "words": "", "checked": false }
@@ -58,6 +59,8 @@
     "farMonastery": { "there": [0, "civil"], "size": [3, "ours"], "look": [3, "ours"] },
     "farTemple": { "there": [0, "wikipedia"], "size": [3, "ours"], "look": [3, "ours"] },
     "temple": { "there": [0, "unesco"], "size": [3, "ours"], "look": [3, "ours"] },
+    "templeTower": { "there": [0, "sastri"], "size": [3, "ours"], "look": [3, "ours"] },
+    "votive": { "there": [0, "sastri"], "size": [3, "ours"], "look": [3, "ours"] },
     "listeningStone": { "there": [3, "ours"], "size": [3, "ours"], "look": [3, "ours"] },
     "ground": { "there": [0, "maaih"], "size": [2, "studiomatrx"], "look": [0, "vagabond"] }
   }

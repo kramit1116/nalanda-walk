@@ -1,4 +1,4 @@
-import { precinct } from '../../src/core/precinct.ts';
+import { precinct, TEMPLE, viewpoints } from '../../src/core/precinct.ts';
 import { describe, expect, it } from 'vitest';
 import { H, monastery, OUT, START } from '../../src/core/monastery.ts';
 import { BOUND, ground, STEP, type Walker } from '../../src/core/walk.ts';
@@ -64,5 +64,20 @@ describe('walking', () => {
     const post = parts.find((p) => p.kind === 'post')!;
     const at = g.settle({ x: (post.x0 + post.x1) / 2, y: 0.45, z: (post.z0 + post.z1) / 2 });
     expect(g.free(at.x, at.z, at.y)).not.toBeNull();
+  });
+});
+
+describe('set down by the temple slider', () => {
+  it('stands several metres off the new building, on any age', () => {
+    for (let age = 1; age <= 7; age++) {
+      const land = ground(parts, 1, { x: 0, z: 0 }, age);
+      const half = 3.2 + age * 2;
+      for (const from of [{ x: TEMPLE.x + half, z: TEMPLE.z }, { x: TEMPLE.x, z: TEMPLE.z - half }, { x: TEMPLE.x - half, z: TEMPLE.z }]) {
+        const clear = viewpoints(age, from).find((p) => land.free(p.x, p.z, 0) !== null)!;
+        expect(clear, `age ${age}`).toBeDefined();
+        const off = Math.max(Math.abs(clear.x - TEMPLE.x), Math.abs(clear.z - TEMPLE.z)) - half;
+        expect(off, `age ${age}`).toBeGreaterThanOrEqual(6);
+      }
+    }
   });
 });
