@@ -8,6 +8,8 @@ Hindi and English. A web page: no account, no tracking, nothing sent anywhere, w
 
 ![The court half risen](docs/pictures/rising.jpg)
 
+**Walk it here: <https://nalanda-walk.vercel.app>**
+
 ## Run it
 
 ```

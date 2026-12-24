@@ -4,7 +4,7 @@ Nothing here has been tried with real people yet.
 
 ## Try it (15 minutes, on a phone, sound on)
 
-1. `npm install && npm start`, open the printed address.
+1. Open <https://nalanda-walk.vercel.app> on the phone.
 2. Hold the button. Do not read anything first. Let go half way once, then hold to the end.
    Once, with TalkBack or VoiceOver on, double-tap it instead, and try "Lead me" from the first screen.
 3. Turn on "कितना पक्का?" and touch a red post, a wall, the floor.
