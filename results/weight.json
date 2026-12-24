@@ -1,17 +1,17 @@
 {
   "budgetBytes": 1500000,
-  "bytes": 752868,
-  "gzipBytes": 294828,
+  "bytes": 757876,
+  "gzipBytes": 296413,
   "files": [
     {
       "file": "assets/index.css",
-      "bytes": 6104,
-      "gzip": 2050
+      "bytes": 7271,
+      "gzip": 2344
     },
     {
       "file": "assets/index.js",
-      "bytes": 607185,
-      "gzip": 156875
+      "bytes": 610756,
+      "gzip": 158109
     },
     {
       "file": "assets/martel-devanagari-400-normal.woff2",
@@ -50,8 +50,8 @@
     },
     {
       "file": "index.html",
-      "bytes": 1918,
-      "gzip": 775
+      "bytes": 2188,
+      "gzip": 831
     },
     {
       "file": "manifest.webmanifest",
@@ -61,7 +61,7 @@
     {
       "file": "sw.js",
       "bytes": 1281,
-      "gzip": 656
+      "gzip": 657
     }
   ]
 }
