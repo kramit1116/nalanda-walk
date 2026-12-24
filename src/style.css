@@ -86,7 +86,7 @@ body.flat{overflow:auto}
 #hold,#lead-first{font-size:min(1.1rem,7vw);min-height:max(48px,min(3.6rem,11vh))}
 #legend{font-size:min(.9rem,5vw);overflow-wrap:anywhere}#legend li>*{min-width:0}#legend button{font-size:min(.95rem,5vw)}
 /* Narrow screens: one column that scrolls downwards, never sideways, with the buttons for the moment first. */
-@media(max-width:420px){#leaf{flex-wrap:nowrap;overflow-x:hidden}#leaf>*{flex:none;min-width:0}#leaf>#controls,#leaf>#tour{flex:none}#hold{order:-2}#lead-first{order:-1}#words{font-size:min(.95rem,6.5vw);overflow-wrap:anywhere}#hold+#lead-first{margin:0}#leaf{padding-top:2rem}#words{padding-right:0}#leaf.folded{padding-top:.2rem}}
+@media(max-width:420px){#leaf{flex-wrap:nowrap;overflow-x:hidden}#leaf>*{flex:none}#leaf>:not(#fold){min-width:0}#leaf>#controls,#leaf>#tour{flex:none}#hold{order:-2}#lead-first{order:-1}#words{font-size:min(.95rem,6.5vw);overflow-wrap:anywhere}#hold+#lead-first{margin:0}#leaf{padding-top:2rem}#words{padding-right:0}#leaf.folded{padding-top:.2rem}}
 /* The legend keeps half the width or more, however large the text, so that its words stay words. */
 #legend{max-width:min(19rem,calc(100% - min(7.5rem,42vw)));overflow-wrap:break-word}#legend .mark{width:min(1.7rem,7vw);height:min(1.7rem,7vw)}
 #sure,#ways button,#tour button{font-size:min(1.05rem,6vw)}

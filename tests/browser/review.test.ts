@@ -128,3 +128,26 @@ describe('the legend at large text', () => {
     expect((await page.locator('#legend').boundingBox())!.width).toBeGreaterThan(170);
   });
 });
+
+describe('buttons on a phone', () => {
+  const small = (page: Page) => page.locator('button').evaluateAll((all) => all
+    .filter((b) => b.checkVisibility({ visibilityProperty: true }))
+    .map((b) => { const r = b.getBoundingClientRect(); return { b: b.id || b.textContent!.trim(), w: r.width, h: r.height }; })
+    .filter((x) => x.w < 47.5 || x.h < 47.5));
+
+  it.each([320, 360, 390, 414])('are all at least 48 px each way, %s wide', async (width) => {
+    for (const lang of ['en', 'hi']) {
+      const size = { width, height: 700 };
+      for (const query of [`lang=${lang}`, `lang=${lang}&rise=1&know=1`]) {
+        const page = await open(query, size);
+        expect(await small(page), query).toEqual([]);
+        if (query.includes('rise')) {
+          await page.click('#led');
+          await expect.poll(() => page.locator('#pause').isVisible()).toBe(true);
+          expect(await small(page), 'led walk').toEqual([]);
+        }
+        await page.close();
+      }
+    }
+  });
+});
