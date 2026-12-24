@@ -50,7 +50,7 @@ the walk as a careful picture, not as evidence.
 `src/view/` draws it with three.js in one mesh and one material; the rising happens in the shader. Sound is made with
 Web Audio. `npm run check` runs lint, types and tests; `npm run measure` writes `results/`.
 
-Measured on the build machine: first load 753 KB (295 KB compressed); at most 129,000 triangles and 5 draw calls
+Measured on the build machine: first load 758 KB (296 KB compressed); at most 129,000 triangles and 5 draw calls
 from fifty places.
 
 ## Limits
