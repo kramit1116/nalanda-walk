@@ -2,7 +2,7 @@ import './style.css';
 import { START, H } from './core/monastery.ts';
 import { hit } from './core/pick.ts';
 import { clamp } from './core/rise.ts';
-import { TEMPLE } from './core/precinct.ts';
+import { TEMPLE, viewpoints } from './core/precinct.ts';
 import { nearestStone } from './core/stones.ts';
 import { TOUR } from './core/tour.ts';
 import { ground, type Walker } from './core/walk.ts';
@@ -223,8 +223,10 @@ function run(w: ReturnType<typeof makeWorld>) {
     words.textContent = t('templeAge').replace('{n}', String(age));
     const before = at;
     rebuild();
-    // Set down at the foot of a building that has grown over them, they turn to look at it.
+    // A building has grown over them: set them down far enough off to see it, and turn them to it.
     if (Math.hypot(at.x - before.x, at.z - before.z) > 1) {
+      const clear = viewpoints(age, before).find((p) => land.free(p.x, p.z, 0) !== null);
+      if (clear) at = { x: clear.x, y: land.free(clear.x, clear.z, 0)!, z: clear.z };
       yaw = Math.atan2(at.x - TEMPLE.x, at.z - TEMPLE.z);
       pitch = 0.3;
       height = at.y + EYE;
@@ -261,6 +263,7 @@ function run(w: ReturnType<typeof makeWorld>) {
       if (tour?.at !== i) return;
       if (rise < 1 && !(raising && i === 0)) { raising = false; rise = 1; slider.value = '100'; rebuild(); }
       stand(s.x, s.z, s.floor);
+      w.setHour(s.hour ?? hour);
       yaw = s.yaw;
       pitch = s.pitch;
       tell(s.says);
@@ -272,6 +275,8 @@ function run(w: ReturnType<typeof makeWorld>) {
     if (!tour) return;
     tour = null;
     raising = false;
+    w.setHour(hour);
+    dirty = true;
     slider.value = String(Math.round(rise * 100));
     fade.classList.remove('on');
     tourBar.hidden = true;

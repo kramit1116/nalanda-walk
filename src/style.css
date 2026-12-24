@@ -64,8 +64,8 @@ dialog ul button{width:100%;font-weight:400;text-align:left}
 #fade{position:fixed;inset:0;background:#1a1512;opacity:0;pointer-events:none;transition:opacity .7s}
 #fade.on{opacity:1}
 body.sitting #leaf,body.sitting #top,body.sitting #legend{opacity:0;visibility:hidden;pointer-events:none}
-body.sitting #leaf{transform:translateX(-50%) translateY(1rem)}
-#leaf,#top,#legend{transition:opacity .8s,transform .8s,visibility .8s}
+/* Only fading is animated: folding moves the strip, and must not slide it in from off the screen. */
+#leaf,#top,#legend{transition:opacity .8s,visibility .8s}
 @media(max-width:420px){#leaf{gap:.35rem}#words{font-size:.95rem}#ways button{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 #ages{display:flex;gap:.6rem;align-items:center;flex:1 1 100%;font-size:.9rem}
