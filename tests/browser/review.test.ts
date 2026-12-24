@@ -88,3 +88,43 @@ describe('large text and small screens', () => {
     }
   });
 });
+
+describe('the second look', () => {
+  it.each(['lead-first', 'mute', 'fold', 'lang'])('lets Space press #%s, not raise the walls', async (id) => {
+    const page = await open('lang=en');
+    const before = await page.locator('#lead-first').isVisible();
+    await page.locator(`#${id}`).focus();
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(600);
+    const words = await page.locator('#words').textContent();
+    expect(words).not.toContain('Tap again');
+    expect(before).toBe(true);
+    if (id === 'lead-first') await expect.poll(() => page.locator('#pause').isVisible()).toBe(true);
+    else expect(await risen(page)).toBe(0);
+    if (id === 'mute') expect(await page.locator('#mute').textContent()).toBe('Sound on');
+  });
+
+  it.each([[360, 640, 2], [320, 568, 2], [360, 640, 1.5]] as const)('keeps the buttons for the moment on the panel at %sx%s, text %s times', async (width, height, zoom) => {
+    for (const lang of ['en', 'hi']) {
+      const page = await open(`lang=${lang}`, { width, height });
+      await page.addStyleTag({ content: `html{font-size:${zoom * 100}%}` });
+      const leaf = (await page.locator('#leaf').boundingBox())!;
+      for (const id of ['#hold', '#lead-first']) {
+        const b = (await page.locator(id).boundingBox())!;
+        expect(b.x, id).toBeGreaterThanOrEqual(leaf.x);
+        expect(b.x + b.width, id).toBeLessThanOrEqual(Math.min(width, leaf.x + leaf.width));
+        expect(b.y, id).toBeGreaterThanOrEqual(leaf.y);
+        expect(b.y + b.height, id).toBeLessThanOrEqual(Math.min(height, leaf.y + leaf.height));
+      }
+      for (const id of ['#leaf', '#legend']) expect(await page.locator(id).evaluate((el) => el.scrollWidth - el.clientWidth), id).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+describe('the legend at large text', () => {
+  it('keeps words whole on a small phone', async () => {
+    const page = await open('lang=en&rise=1&know=1', { width: 360, height: 640 });
+    await page.addStyleTag({ content: 'html{font-size:200%}' });
+    expect((await page.locator('#legend').boundingBox())!.width).toBeGreaterThan(170);
+  });
+});

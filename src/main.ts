@@ -221,7 +221,14 @@ function run(w: ReturnType<typeof makeWorld>) {
     // Its buildings can only be told apart when they are whole.
     if (rise < 1) { rise = 1; slider.value = '100'; }
     words.textContent = t('templeAge').replace('{n}', String(age));
+    const before = at;
     rebuild();
+    // Set down at the foot of a building that has grown over them, they turn to look at it.
+    if (Math.hypot(at.x - before.x, at.z - before.z) > 1) {
+      yaw = Math.atan2(at.x - TEMPLE.x, at.z - TEMPLE.z);
+      pitch = 0.3;
+      height = at.y + EYE;
+    }
   });
   $('hour').addEventListener('click', () => {
     const order: Hour[] = ['dawn', 'noon', 'evening', 'night'];
@@ -332,8 +339,9 @@ function run(w: ReturnType<typeof makeWorld>) {
       return;
     }
     if (sheet.open() || e.target === slider) return;
-    if (!holdButton.hidden && (e.code === 'Space' || (e.code === 'Enter' && e.target === holdButton))) {
-      if (e.target === langButton) return;
+    // Any other button keeps its own keys: Space on "Lead me" or "Sound off" must press that.
+    const onPage = e.target === holdButton || e.target === canvas || e.target === document.body;
+    if (!holdButton.hidden && onPage && (e.code === 'Space' || (e.code === 'Enter' && e.target === holdButton))) {
       e.preventDefault();
       if (!e.repeat) press(true);
     } else if (e.code === 'Escape') stopTour();

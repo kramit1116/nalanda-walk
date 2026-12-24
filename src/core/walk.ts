@@ -85,7 +85,8 @@ export function ground(parts: Part[], rise: number, eye: { x: number; z: number 
     const at = fallen ? { x: from.x, y: 0, z: from.z } : from;
     const here = free(at.x, at.z, at.y);
     if (here !== null) return { x: at.x, y: here, z: at.z };
-    for (let r = 0.2; r < 8; r += 0.2) {
+    // Far enough to come out from under the largest of the temple's buildings.
+    for (let r = 0.2; r < 40; r += 0.2) {
       for (let a = 0; a < 16; a++) {
         const x = at.x + r * Math.cos((a * Math.PI) / 8), z = at.z + r * Math.sin((a * Math.PI) / 8);
         const y = free(x, z, at.y);
