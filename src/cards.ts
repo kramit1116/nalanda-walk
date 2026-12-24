@@ -33,6 +33,9 @@ export const CARDS: Record<Kind, { name: Pair; why: Pair }> = {
   temple: c('बड़ा मंदिर', 'The great temple', 'यह सात बार बनाया गया। हर इमारत का आकार हमारा अंदाज़ा है।', 'It was built seven times. The size of each building is our guess.'),
   templeTower: c('कोने की मीनार', 'Corner tower', 'खुदाई में मंदिर के कोनों पर मीनारें मिलीं। उनके आलों में मूर्तियाँ थीं। हम मूर्ति नहीं गढ़ते।', 'Towers were found at the temple’s corners, with figures in niches. We invent no statues.'),
   votive: c('छोटा स्तूप', 'Small stupa', 'बड़े मंदिर के चारों ओर छोटे-छोटे स्तूप मिले। इनकी जगह और रूप हमने माने हैं।', 'Many small stupas were found round the great temple. Where each stands and its shape are ours.'),
+  shelf: c('कोने का आला', 'Corner shelf', 'कुछ कोठरियों के कोने में आले मिले। लकड़ी का तख़्ता हमारा अंदाज़ा है।', 'Shelves were found in the corners of a few cells. The wooden board is our guess.'),
+  book: c('ताड़पत्र की पोथी', 'Palm-leaf book', 'आले किताबों के लिए रहे होंगे। यह पोथी हमने रखी है।', 'The shelves may have held books. We put this one there.'),
+  mat: c('चटाई', 'Mat', 'यह हमारा अंदाज़ा है।', 'This is our guess.'),
   listeningStone: c('सुनने का पत्थर', 'Listening stone', 'ये पत्थर हमने रखे हैं। इन्हें छूकर उस जगह की बात सुनिए।', 'We placed these stones. Touch one to hear about its place.'),
   ground: c('आँगन का फ़र्श', 'Courtyard floor', 'ईंटों का आँगन खुदाई में मिला।', 'The brick court was dug out.'),
 };

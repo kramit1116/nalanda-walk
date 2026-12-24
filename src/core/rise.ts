@@ -11,15 +11,26 @@ export const REACH = 50;
 
 export const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 
-export function riseAt(rise: number, distance: number): number {
-  const r = clamp(rise * 2 - Math.min(distance / REACH, 1));
+/** What begins above this height is roof. */
+export const ROOF = 10.9;
+
+/**
+ * How long a part waits for its turn, 0 to 1. What is at arm's length goes first and by itself; the rest follows
+ * outwards, and the roof closes a little after the walls.
+ */
+export function lag(distance: number, roof = false): number {
+  return Math.min(1, 0.7 * Math.min(distance / REACH, 1) + 0.3 * clamp((distance - 4.5) / 3) + (roof ? 0.15 : 0));
+}
+
+export function riseAt(rise: number, distance: number, roof = false): number {
+  const r = clamp(rise * 2 - lag(distance, roof));
   return r * r * (3 - 2 * r);
 }
 
 /** The height up to which this part exists now, in whole courses of brick. */
 export function cutAt(part: Part, rise: number, eye: { x: number; z: number }): number {
   const cx = (part.x0 + part.x1) / 2, cz = (part.z0 + part.z1) / 2;
-  const r = riseAt(rise, Math.hypot(cx - eye.x, cz - eye.z));
+  const r = riseAt(rise, Math.hypot(cx - eye.x, cz - eye.z), !part.phase && part.y0 >= ROOF);
   return Math.floor((part.ruin + ((part.phase ? TALL : FULL) - part.ruin) * r) / COURSE + 0.001) * COURSE;
 }
 

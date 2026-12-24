@@ -27,6 +27,10 @@ export function ruinHeight(x: number, z: number): number {
   return Math.round(h / 0.075) * 0.075;
 }
 
+export const LAMPS: [number, number][] = [[-15.6, -15.6], [15.6, -15.6], [-15.6, 15.6], [15.6, 15.6]];
+/** The shelf lamp in the cell the led walk visits. */
+export const CELL_LAMP = { x: -VER + 2.5 * PITCH - 1.15, y: 1.45, z: -(IN2 - 0.5) };
+
 export function monastery(): Part[] {
   const parts: Part[] = [];
 
@@ -95,6 +99,15 @@ export function monastery(): Part[] {
         if (open) continue;
         // A brick bed along the back of the cell.
         place(side, 'bed', 'brick', c - 1.6, c - 0.5, y, y + 0.45, IN2 - 2.1, IN2, upper ? 0 : 0.45);
+        // In a few cells, a shelf in the corner with a book and a lamp, and a mat on the floor.
+        if (!upper && (i + SIDES.indexOf(side)) % 3 === 2) {
+          place(side, 'shelf', 'wood', c - 1.75, c - 1.05, 1.05, 1.13, IN2 - 0.5, IN2, 0);
+          place(side, 'book', 'plaster', c - 1.68, c - 1.32, 1.13, 1.2, IN2 - 0.36, IN2 - 0.08, 0);
+          place(side, 'book', 'wood', c - 1.7, c - 1.3, 1.2, 1.23, IN2 - 0.37, IN2 - 0.07, 0);
+          place(side, 'lamp', 'tile', c - 1.22, c - 1.08, 1.13, 1.18, IN2 - 0.32, IN2 - 0.18, 0);
+          place(side, 'lamp', 'lamp', c - 1.18, c - 1.12, 1.18, 1.3, IN2 - 0.28, IN2 - 0.22, 0);
+          place(side, 'mat', 'tile', c + 0.15, c + 1.45, 0, 0.03, IN2 - 2.0, IN2 - 0.3, 0);
+        }
         // A lamp niche beside some doors.
         if ((i * 7 + floor * 3 + SIDES.indexOf(side) * 5) % 4 === 0) place(side, 'lamp', 'lamp', c + 0.85, c + 1.0, y + 1.2, y + 1.36, VER - 0.1, VER, 0);
       }
@@ -130,8 +143,8 @@ export function monastery(): Part[] {
           if (i < posts) {
             const next = u + (2 * COURT) / posts;
             place(side, 'rail', 'wood', u + 0.16, next - 0.16, y + 0.85, y + 0.97, COURT - 0.05, COURT + 0.07, 0);
-            for (let k = 1; k < 5; k++) {
-              const p = u + ((next - u) * k) / 5;
+            for (let k = 1; k < 4; k++) {
+              const p = u + ((next - u) * k) / 4;
               place(side, 'rail', 'wood', p - 0.04, p + 0.04, y, y + 0.85, COURT - 0.03, COURT + 0.05, 0);
             }
           }
@@ -182,6 +195,14 @@ export function monastery(): Part[] {
   const wx = COURT - 4, wz = -(COURT - 4);
   for (const [x0, x1, z0, z1] of [[-0.9, 0.9, -0.9, -0.6], [-0.9, 0.9, 0.6, 0.9], [-0.9, -0.6, -0.6, 0.6], [0.6, 0.9, -0.6, 0.6]] as const) {
     parts.push({ kind: 'well', material: 'brick', x0: wx + x0, x1: wx + x1, y0: 0, y1: 0.6, z0: wz + z0, z1: wz + z1, ruin: 0.6 });
+  }
+  // Lamps standing in the court. That there were lamps at all is our guess.
+  for (const [x, z] of LAMPS) {
+    const lamp = (r: number, y0: number, y1: number, material: Material) => parts.push({ kind: 'lamp', material, x0: x - r, x1: x + r, y0, y1, z0: z - r, z1: z + r, ruin: 0 });
+    lamp(0.22, 0, 0.15, 'stone');
+    lamp(0.07, 0.15, 1.15, 'stone');
+    lamp(0.2, 1.15, 1.25, 'tile');
+    lamp(0.06, 1.25, 1.45, 'lamp');
   }
   parts.push({ kind: 'ground', material: 'earth', x0: -OUT, x1: OUT, y0: -0.3, y1: 0, z0: -OUT, z1: OUT, ruin: 0.075 });
   return parts;

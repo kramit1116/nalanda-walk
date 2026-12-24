@@ -1,7 +1,8 @@
 // One material does it all: the rising (the same sum as core/rise.ts), the brick courses, the plaster
 // that belongs only to the past, and the drawing that shows how sure we are.
 import { Color, type IUniform, type Material, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking, Vector2 } from 'three';
-import { COURSE, FULL, REACH, TALL } from '../core/rise.ts';
+import { COURSE, FULL, REACH, ROOF, TALL } from '../core/rise.ts';
+import { OUT, VER } from '../core/monastery.ts';
 import { COLOUR } from './geometry.ts';
 
 export interface Uniforms {
@@ -10,9 +11,11 @@ export interface Uniforms {
   know: { value: number };
   age: { value: number };
   eye: { value: Vector2 };
+  /** How dark it is, 0 at noon to 1 at night: flames show by it, and rooms are dim. */
+  night: { value: number };
 }
 
-export const uniforms = (): Uniforms => ({ rise: { value: 0 }, know: { value: 0 }, age: { value: 7 }, eye: { value: new Vector2() } });
+export const uniforms = (): Uniforms => ({ rise: { value: 0 }, know: { value: 0 }, age: { value: 7 }, eye: { value: new Vector2() }, night: { value: 0 } });
 
 const float = (n: number) => n.toFixed(4);
 
@@ -21,8 +24,9 @@ attribute vec4 aPart; attribute vec4 aInfo; attribute vec4 aFace;
 uniform float rise; uniform float age; uniform vec2 eye;
 varying vec4 vInfo; varying vec4 vFace; varying float vRuin; varying vec3 vW; varying vec3 vN2; varying float vRise; varying float vEdge;`;
 const VERTEX = `
-  float far = min(distance(aPart.zw, eye) / ${float(REACH)}, 1.0);
-  float r = clamp(rise * 2.0 - far, 0.0, 1.0); r = r * r * (3.0 - 2.0 * r);
+  float d = distance(aPart.zw, eye);
+  float wait = min(1.0, 0.7 * min(d / ${float(REACH)}, 1.0) + 0.3 * clamp((d - 4.5) / 3.0, 0.0, 1.0) + (aInfo.w < 0.5 && aPart.x >= ${float(ROOF)} ? 0.15 : 0.0));
+  float r = clamp(rise * 2.0 - wait, 0.0, 1.0); r = r * r * (3.0 - 2.0 * r);
   float cut = floor((aPart.y + ((aInfo.w > 0.5 ? ${float(TALL)} : ${float(FULL)}) - aPart.y) * r) / ${float(COURSE)} + 0.001) * ${float(COURSE)};
   vN2 = normal; vInfo = aInfo; vFace = aFace; vRuin = aPart.y; vRise = r;
   if (aPart.x >= cut - 0.001 || aInfo.w > age + 0.5) transformed = vec3(0.0, -30.0, 0.0);
@@ -96,7 +100,15 @@ const DRAWING = `
   }
   float glow = smoothstep(0.45, 0.0, vEdge);
   outgoingLight += vec3(1.0, 0.55, 0.16) * glow * 0.85;
-  if (floor(vInfo.y + 0.5) == 5.0) outgoingLight = mix(vec3(2.2, 1.2, 0.4), outgoingLight, know);`;
+  if (floor(vInfo.y + 0.5) == 5.0) outgoingLight = mix(mix(outgoingLight, vec3(2.4, 1.3, 0.4), night), outgoingLight, know);`;
+
+/** Under a roof the sky's light does not reach. Only once the walls and roof are there. */
+const INDOORS = `
+  {
+    float out_ = max(abs(vW.x), abs(vW.z));
+    float in_ = step(${float(VER + 0.1)}, out_) * step(out_, ${float(OUT - 0.1)}) * step(vW.y, ${float(ROOF)}) * smoothstep(0.7, 1.0, vRise);
+    reflectedLight.indirectDiffuse *= 1.0 - in_ * mix(0.3, 0.6, night);
+  }`;
 
 function patch(material: Material, u: Uniforms, colour: boolean) {
   material.onBeforeCompile = (shader) => {
@@ -106,8 +118,9 @@ function patch(material: Material, u: Uniforms, colour: boolean) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTEX}`);
     if (!colour) return;
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `uniform float know; uniform vec3 brickColour;\nvarying vec4 vInfo; varying vec4 vFace; varying float vRuin; varying vec3 vW; varying vec3 vN2; varying float vRise; varying float vEdge;\n${NOISE}\nvoid main() {`)
+      .replace('void main() {', `uniform float know; uniform float night; uniform vec3 brickColour;\nvarying vec4 vInfo; varying vec4 vFace; varying float vRuin; varying vec3 vW; varying vec3 vN2; varying float vRise; varying float vEdge;\n${NOISE}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${COLOURING}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${INDOORS}`)
       .replace('#include <opaque_fragment>', `${DRAWING}\n#include <opaque_fragment>`);
   };
 }

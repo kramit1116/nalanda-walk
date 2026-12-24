@@ -119,10 +119,26 @@ export function makeScene(ctx: BaseAudioContext) {
     for (let i = 0; i < 3; i++) note(t + i * 0.5, 430, 360, 0.36, 0.05, outside);
   };
 
-  return { set, myna, koel, knock, broom, pigeon };
+  /** One soft struck note, for coming near a listening stone. */
+  function chime(t: number) {
+    for (const [hz, level, long] of [[392, 0.09, 2.8], [587, 0.035, 2], [1176, 0.012, 1.1]] as const) {
+      const o = ctx.createOscillator(), e = ctx.createGain();
+      o.frequency.value = hz;
+      e.gain.setValueAtTime(0, t);
+      e.gain.linearRampToValueAtTime(level, t + 0.04);
+      e.gain.exponentialRampToValueAtTime(0.0005, t + long);
+      o.connect(e);
+      e.connect(master);
+      e.connect(room);
+      o.start(t);
+      o.stop(t + long + 0.05);
+    }
+  }
+
+  return { set, myna, koel, knock, broom, pigeon, chime };
 }
 
-export interface Sound { update: (rise: number, held: boolean, sitting?: boolean) => void; resume: () => void; mute: (off: boolean) => void }
+export interface Sound { update: (rise: number, held: boolean, sitting?: boolean) => void; resume: () => void; mute: (off: boolean) => void; chime: () => void }
 
 /** The live scene. Sound may only start after a touch, so call this from one. */
 export function makeSound(): Sound | undefined {
@@ -138,6 +154,7 @@ export function makeSound(): Sound | undefined {
   document.addEventListener('visibilitychange', wake);
   return {
     resume: wake,
+    chime: () => scene.chime(ctx.currentTime + 0.05),
     mute(off) { muted = off; wake(); },
     update(rise, held, sitting = false) {
       const t = ctx.currentTime;

@@ -1,14 +1,15 @@
 // The sky, the sun, the land, and the monastery standing in it.
 import {
-  AgXToneMapping, BackSide, BufferAttribute, CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight, IcosahedronGeometry, InstancedMesh,
-  Matrix4, PointLight, Mesh, MeshLambertMaterial, PerspectiveCamera, Raycaster, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+  AgXToneMapping, BackSide, BufferAttribute, CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight,
+  PointLight, Mesh, MeshLambertMaterial, PerspectiveCamera, Raycaster, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { monastery } from '../core/monastery.ts';
+import { CELL_LAMP, LAMPS, monastery } from '../core/monastery.ts';
 import { noise } from '../core/parts.ts';
 import { precinct, stoneParts } from '../core/precinct.ts';
 import { STONES } from '../core/stones.ts';
 import { type Hour, sunAt } from '../core/sun.ts';
 import { build } from './geometry.ts';
+import { glows, scenery } from './scenery.ts';
 import { materials, uniforms } from './material.ts';
 
 export const EYE = 1.6;
@@ -66,16 +67,29 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   mesh.frustumCulled = false;
   scene.add(mesh);
 
-  scene.add(land(), trees());
+  scene.add(land(), scenery());
 
-  // Oil lamps in the four corners of the court, lit only at night.
-  const lamps = [[-13, -13], [13, -13], [-13, 13], [13, 13]].map(([x, z]) => {
-    const l = new PointLight('#ffb35c', 90, 30);
-    l.position.set(x!, 1.6, z!);
+  // The light of the oil lamps: the four in the court, and the one on the shelf of a cell. Only at night.
+  const lamps = [...LAMPS.map(([x, z]) => [x, 1.6, z, 80, 28] as const), [CELL_LAMP.x, CELL_LAMP.y, CELL_LAMP.z, 5, 7] as const].map(([x, y, z, power, far]) => {
+    const l = new PointLight('#ffb35c', power, far);
+    l.position.set(x, y, z);
     l.visible = false;
+    l.userData.power = power;
     scene.add(l);
     return l;
   });
+
+  const warm = glows([...LAMPS.map(([x, z]) => ({ x, y: 1.4, z, size: 1.8 })), { x: CELL_LAMP.x + 0.0, y: 1.27, z: CELL_LAMP.z - 0.24, size: 0.5 }]);
+  scene.add(warm.lamps, warm.stones);
+  let dark = 0;
+  /** A lamp that is not there yet gives no light. */
+  const lit = (rise: number) => Math.max(0, Math.min(1, (rise - 0.6) / 0.4));
+  /** The pools round the stones breathe slowly; the drawing has no light of its own. */
+  function glow(breath: number, know: number, rise: number) {
+    warm.pool.opacity = (0.3 + 0.35 * dark) * (0.75 + 0.25 * breath) * (1 - know);
+    warm.flame.opacity = dark * (1 - know) * lit(rise);
+    for (const l of lamps) l.intensity = (l.userData.power as number) * lit(rise);
+  }
 
   /** Sets the light of an hour. `later` moves the sun on a little, for someone who stays sitting. */
   function setHour(name: Hour, later = 0) {
@@ -92,6 +106,9 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     skyColours.glow.value.set(h.glow);
     (scene.fog as Fog).color.set(h.haze);
     for (const l of lamps) l.visible = name === 'night';
+    dark = { noon: 0, dawn: 0.35, evening: 0.7, night: 1 }[name];
+    u.night.value = dark;
+    glow(1, u.know.value, u.rise.value);
     renderer.shadowMap.needsUpdate = true;
   }
   setHour('dawn');
@@ -119,7 +136,7 @@ export function makeWorld(canvas: HTMLCanvasElement) {
 
   const recompile = () => scene.traverse((o) => { if (o instanceof Mesh) (o.material as { needsUpdate: boolean }).needsUpdate = true; });
 
-  return { recompile, setHour, rayAt, renderer, scene, camera, uniforms: u, parts, resize, draw: () => renderer.render(scene, camera), shadows: () => { renderer.shadowMap.needsUpdate = true; } };
+  return { recompile, setHour, glow, rayAt, renderer, scene, camera, uniforms: u, parts, resize, draw: () => renderer.render(scene, camera), shadows: () => { renderer.shadowMap.needsUpdate = true; } };
 }
 
 /** Flat fields to the horizon, patched green and dust. */
@@ -139,26 +156,3 @@ function land(): Mesh {
   m.receiveShadow = true;
   return m;
 }
-
-/** A belt of mango and palm far off, so the walls have something to stand against. */
-function trees(): InstancedMesh {
-  const count = 420;
-  const crown = new IcosahedronGeometry(1, 1);
-  const mesh = new InstancedMesh(crown, new MeshLambertMaterial({ color: '#ffffff', flatShading: true }), count);
-  const m = new Matrix4();
-  const colour = new Color();
-  let k = 0;
-  for (let i = 0; k < count && i < 4000; i++) {
-    const a = i * 2.39996, r = 122 + ((i * 37) % 170) + noise(i * 0.3, 1) * 20;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (noise(x * 0.03 + 9, z * 0.03) < 0.45) continue;
-    const s = 2 + noise(i * 1.7, 5) * 3.5;
-    m.makeScale(s, s * 0.8, s).setPosition(x, s * 0.75, z);
-    mesh.setMatrixAt(k, m);
-    mesh.setColorAt(k, colour.set('#56603a').lerp(new Color('#7b7c48'), noise(i, 2)));
-    k++;
-  }
-  mesh.count = k;
-  return mesh;
-}
-
