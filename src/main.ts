@@ -43,6 +43,18 @@ function tell(key: Key) {
   if (key === 'walkHelp') fading = window.setTimeout(() => words.classList.add('gone'), 12000);
 }
 
+let muted = (() => { try { return localStorage.getItem('nalanda-mute') === '1'; } catch { return false; } })();
+let paused = false;
+let folded = false;
+/** The buttons whose words change with what they would do. */
+function speakButtons() {
+  $('mute').textContent = t(muted ? 'soundOn' : 'soundOff');
+  $('pause').textContent = t(paused ? 'paused' : 'pause');
+  $('pause').setAttribute('aria-pressed', String(paused));
+  $('fold').setAttribute('aria-label', t(folded ? 'unfold' : 'fold'));
+  $('fold').setAttribute('aria-expanded', String(!folded));
+}
+
 function speakPage() {
   document.documentElement.lang = lang;
   document.title = t('title');
@@ -64,6 +76,8 @@ function speakPage() {
   langButton.textContent = t('otherLang');
   langButton.lang = lang === 'hi' ? 'en' : 'hi';
   sheet.legend(cloth);
+  $('lead-first').textContent = t('led');
+  speakButtons();
   const page = $('plain');
   if (!page.hidden) sheet.plain(page);
 }
@@ -78,10 +92,15 @@ try {
   world = makeWorld(canvas);
 } catch {
   message = 'noWebGL';
-  for (const id of ['world', 'leaf']) $(id).hidden = true;
+  for (const id of ['world', 'leaf', 'mute']) $(id).hidden = true;
   $('plain').hidden = false;
   document.body.classList.add('flat');
 }
+$('fold').onclick = () => {
+  folded = !folded;
+  $('leaf').classList.toggle('folded', folded);
+  speakButtons();
+};
 speakPage();
 if (world) run(world);
 
@@ -93,6 +112,9 @@ function run(w: ReturnType<typeof makeWorld>) {
   let know = cloth ? 1 : 0;
   let yaw = number('yaw', START.yaw), pitch = number('pitch', START.pitch);
   let held = false;
+  /** Set by one tap: the walls rise by themselves, for someone who cannot keep a button down. */
+  let raising = false;
+  let wasRaising = false, pressedAt = 0, released = -1000;
   let sound: Sound | undefined;
   let dirty = true;
   let sitting = 0; // seconds, while sitting
@@ -108,16 +130,39 @@ function run(w: ReturnType<typeof makeWorld>) {
   w.uniforms.eye.value.set(eye.x, eye.z);
 
   /** The walls have changed: what can be walked on has too. */
-  const rebuild = () => {
+  const rebuild = (shadows = true) => {
     w.uniforms.eye.value.set(eye.x, eye.z);
     land = ground(w.parts, rise, eye, age);
     at = land.settle(at);
-    w.shadows();
+    if (shadows) w.shadows();
     dirty = true;
   };
   const listen = () => {
+    if (muted) return;
     sound ??= makeSound();
     sound?.resume();
+  };
+
+  $('mute').addEventListener('click', () => {
+    muted = !muted;
+    try { localStorage.setItem('nalanda-mute', muted ? '1' : '0'); } catch { /* remembered for this visit only */ }
+    if (!muted) listen();
+    sound?.mute(muted);
+    speakButtons();
+  });
+
+  /** The wave begins beside wherever they are when the ruin first stirs. */
+  const stir = () => {
+    if (rise !== 0) return;
+    eye.x = at.x;
+    eye.z = at.z;
+    rebuild();
+  };
+  /** A tap, or a screen reader's or switch's click, raises the walls; another lets them sink. */
+  const tap = (on: boolean) => {
+    raising = on;
+    if (on) { listen(); stir(); }
+    tell(on ? 'raising' : 'holdHelp');
   };
 
   /** Once they have seen the walls rise, the button becomes a strip they can leave anywhere. */
@@ -126,28 +171,38 @@ function run(w: ReturnType<typeof makeWorld>) {
     press(false);
     const had = document.activeElement === holdButton;
     holdButton.hidden = true;
+    $('lead-first').hidden = true;
     controls.hidden = false;
     slider.value = String(Math.round(rise * 100));
-    if (message === 'holdHelp') tell('walkHelp');
+    if (message === 'holdHelp' || message === 'raising') tell('walkHelp');
     if (had) slider.focus({ preventScroll: true });
   };
-  const press = (on: boolean) => {
+  const press = (on: boolean, let_go = false) => {
     if (on === held) return;
     held = on;
     holdButton.classList.toggle('down', on);
-    if (!on) return;
-    listen();
-    if (rise === 0) {
-      eye.x = at.x;
-      eye.z = at.z;
-      rebuild();
+    if (!on) {
+      released = performance.now();
+      if (let_go && released - pressedAt < 350) tap(!wasRaising);
+      return;
     }
+    pressedAt = performance.now();
+    wasRaising = raising;
+    raising = false;
+    listen();
+    stir();
   };
+  holdButton.addEventListener('click', () => {
+    // A finger or a key has already been answered; this is for a click that came with neither.
+    if (!held && performance.now() - released > 200) tap(!raising);
+  });
   holdButton.addEventListener('pointerdown', (e) => { holdButton.setPointerCapture(e.pointerId); press(true); });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) holdButton.addEventListener(type, () => press(false));
+  holdButton.addEventListener('pointerup', () => press(false, true));
+  for (const type of ['pointercancel', 'lostpointercapture'] as const) holdButton.addEventListener(type, () => press(false));
   holdButton.addEventListener('contextmenu', (e) => e.preventDefault());
 
   slider.addEventListener('input', () => {
+    if (Number(slider.value) > 0) stir();
     rise = Number(slider.value) / 100;
     tell(cloth ? 'sureHelp' : 'walkHelp');
     rebuild();
@@ -197,7 +252,7 @@ function run(w: ReturnType<typeof makeWorld>) {
     fade.classList.add('on');
     setTimeout(() => {
       if (tour?.at !== i) return;
-      if (rise < 1) { rise = 1; slider.value = '100'; rebuild(); }
+      if (rise < 1 && !(raising && i === 0)) { raising = false; rise = 1; slider.value = '100'; rebuild(); }
       stand(s.x, s.z, s.floor);
       yaw = s.yaw;
       pitch = s.pitch;
@@ -209,21 +264,39 @@ function run(w: ReturnType<typeof makeWorld>) {
   const stopTour = () => {
     if (!tour) return;
     tour = null;
+    raising = false;
+    slider.value = String(Math.round(rise * 100));
     fade.classList.remove('on');
     tourBar.hidden = true;
     controls.hidden = false;
     tell('walkHelp');
     $('led').focus({ preventScroll: true });
   };
-  $('led').addEventListener('click', () => {
+  const lead = () => {
     listen();
     controls.hidden = true;
     tourBar.hidden = false;
+    pause(false);
     $('onward').focus({ preventScroll: true });
     show(0);
+  };
+  const pause = (on: boolean) => {
+    paused = on;
+    speakButtons();
+  };
+  $('pause').addEventListener('click', () => pause(!paused));
+  $('led').addEventListener('click', lead);
+  // Offered before anything has risen: the first stop then lets them watch the walls come up.
+  $('lead-first').addEventListener('click', () => {
+    const slowly = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    stir();
+    open();
+    raising = slowly && rise < 1;
+    lead();
   });
   $('onward').addEventListener('click', () => {
     if (!tour) return;
+    pause(false);
     if (tour.at + 1 < TOUR.length) show(tour.at + 1);
     else stopTour();
   });
@@ -262,9 +335,10 @@ function run(w: ReturnType<typeof makeWorld>) {
     if (!holdButton.hidden && (e.code === 'Space' || (e.code === 'Enter' && e.target === holdButton))) {
       if (e.target === langButton) return;
       e.preventDefault();
-      press(true);
+      if (!e.repeat) press(true);
     } else if (e.code === 'Escape') stopTour();
-    else if (e.code === 'Enter' && e.target === canvas) { e.preventDefault(); ask(0, 0); }
+    else if (tour && e.code === 'Space' && e.target === canvas) { e.preventDefault(); pause(!paused); }
+    else if (e.code === 'Enter' && e.target === canvas) { e.preventDefault(); ask(0, 0, true); }
     else if (e.code === 'KeyP' || e.code === 'PageUp') { pitch = clamp(pitch + 0.1, -0.9, 1.1); dirty = true; }
     else if (e.code === 'KeyL' || e.code === 'PageDown') { pitch = clamp(pitch - 0.1, -0.9, 1.1); dirty = true; }
     else if (moving[e.code] && !tour) {
@@ -275,19 +349,19 @@ function run(w: ReturnType<typeof makeWorld>) {
   });
   addEventListener('keyup', (e) => {
     keys.delete(e.code);
-    if (e.code === 'Space' || e.code === 'Enter') press(false);
+    if (e.code === 'Space' || e.code === 'Enter') press(false, true);
   });
   addEventListener('blur', () => { press(false); keys.clear(); });
 
   /** A touch on the picture: a question while the cloth is on, otherwise "take me there". */
-  function ask(nx: number, ny: number) {
+  function ask(nx: number, ny: number, asking = false) {
     const ray = w.rayAt(nx, ny);
     const found = hit(w.parts, ray, rise, eye, age);
     if (found?.part.kind === 'listeningStone' && !cloth) {
       sheet.stone(nearestStone((found.part.x0 + found.part.x1) / 2, (found.part.z0 + found.part.z1) / 2));
       return;
     }
-    if (cloth || nx === 0) {
+    if (cloth || asking) {
       if (found) sheet.show(found.part.kind);
       return;
     }
@@ -296,10 +370,12 @@ function run(w: ReturnType<typeof makeWorld>) {
     const far = found ? found.far : ray.dy < 0 ? (at.y - ray.y) / ray.dy : 0;
     if (far > 0) target = { x: ray.x + ray.dx * Math.min(far, 30), z: ray.z + ray.dz * Math.min(far, 30) };
   }
-  let drag: { id: number; x: number; y: number; far: number } | null = null;
+  let drag: { id: number; x: number; y: number; far: number; held: boolean } | null = null;
   canvas.addEventListener('pointerdown', (e) => {
     if (sitting) { standUp(); return; }
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, held: paused };
+    // Any touch holds the led walk where it is.
+    if (tour) pause(true);
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -308,12 +384,14 @@ function run(w: ReturnType<typeof makeWorld>) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     yaw += dx * k;
     pitch = clamp(pitch + dy * k, -0.9, 1.1);
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: drag.far + Math.abs(dx) + Math.abs(dy) };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: drag.far + Math.abs(dx) + Math.abs(dy), held: drag.held };
     dirty = true;
   });
   canvas.addEventListener('pointerup', (e) => {
     // A touch that did not travel.
-    if (drag && drag.far < 8) ask((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+    // A second touch lets it go on.
+    if (tour && drag?.held && drag.far < 8) pause(false);
+    else if (drag && drag.far < 8) ask((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
     drag = null;
   });
   canvas.addEventListener('pointercancel', () => { drag = null; });
@@ -355,7 +433,8 @@ function run(w: ReturnType<typeof makeWorld>) {
     }
     const want = at.y + (sitting ? SITTING : EYE);
     if (at !== before || Math.abs(height - want) > 0.002) {
-      height += (want - height) * Math.min(1, dt * (sitting ? 2 : 10));
+      // Coming down from a floor that has sunk away is slow enough to follow.
+      height += (want - height) * Math.min(1, dt * (sitting ? 2 : height - want > 0.6 ? 2.5 : 10));
       dirty = true;
     }
   }
@@ -385,6 +464,7 @@ function run(w: ReturnType<typeof makeWorld>) {
   };
   let drewLast = false;
 
+  let frames = 0;
   let last = performance.now();
   let sunMoved = 0;
   const frame = (now: number) => {
@@ -392,13 +472,18 @@ function run(w: ReturnType<typeof makeWorld>) {
     if (drewLast && now - last < 500) judge(now - last);
     drewLast = dirty;
     last = now;
-    if (fixed === null && controls.hidden && !tour) {
+    if (fixed === null && (tour ? raising && !tour.moving : controls.hidden)) {
       // It can be let go at any moment, and it sinks back as it came.
-      const next = clamp(rise + ((held ? 1 : -1) * dt) / SECONDS);
+      const next = clamp(rise + ((held || raising ? 1 : -1) * dt) / SECONDS);
       if (next !== rise) {
         rise = next;
-        rebuild();
-        if (rise === 1) { tell('risen'); open(); }
+        // Drawing the shadows again is the dear part: every third frame is enough while walls move.
+        rebuild(++frames % 3 === 0 || rise === 0 || rise === 1);
+        if (rise === 1) {
+          raising = false;
+          slider.value = '100';
+          if (!tour) { tell('risen'); open(); }
+        }
       }
     }
     const want = cloth ? 1 : 0;
@@ -408,7 +493,7 @@ function run(w: ReturnType<typeof makeWorld>) {
     }
     walk(dt);
     temple();
-    if (tour && !tour.moving) {
+    if (tour && !tour.moving && !paused && !sheet.open()) {
       tour.left -= dt;
       if (tour.left <= 0 && tour.at + 1 < TOUR.length) show(tour.at + 1);
     }
@@ -421,7 +506,7 @@ function run(w: ReturnType<typeof makeWorld>) {
         dirty = true;
       }
     }
-    sound?.update(rise, held, !!sitting);
+    sound?.update(rise, held || raising, !!sitting);
     if (dirty) {
       w.uniforms.rise.value = rise;
       w.uniforms.know.value = know;

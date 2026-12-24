@@ -1,0 +1,90 @@
+// The first review's findings, on the real page.
+import { chromium, type Browser, type Page } from 'playwright';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+// @ts-expect-error a plain script shared with the tools
+import { serve } from '../../tools/serve.mjs';
+
+let server: { url: string; close: () => Promise<void> };
+let browser: Browser;
+beforeAll(async () => { server = await serve(); browser = await chromium.launch(); });
+afterAll(async () => { await browser.close(); await server.close(); });
+
+async function open(query = '', size = { width: 390, height: 780 }) {
+  const page = await browser.newPage({ viewport: size });
+  await page.goto(`${server.url}?${query}`);
+  await page.waitForFunction(() => document.body.dataset.drawn !== undefined, null, { timeout: 90000 });
+  return page;
+}
+const risen = (page: Page) => page.evaluate(() => Number(document.body.dataset.drawn));
+const slow = { timeout: 60000 };
+
+describe('someone who cannot hold a button', () => {
+  it('raises the walls with one click, and lets them sink with another', async () => {
+    const page = await open('lang=en');
+    const click = () => page.evaluate(() => document.querySelector<HTMLElement>('#hold')!.click());
+    await click();
+    await expect.poll(() => risen(page), slow).toBeGreaterThan(0.2);
+    await click();
+    const then = await risen(page);
+    await expect.poll(() => risen(page), slow).toBeLessThan(then);
+  });
+
+  it('can do the same with a tap or a quick key', async () => {
+    const page = await open('lang=en');
+    await page.click('#hold');
+    await expect.poll(() => risen(page), slow).toBeGreaterThan(0.15);
+    await page.locator('#hold').press('Enter');
+    const then = await risen(page);
+    await expect.poll(() => risen(page), slow).toBeLessThan(then);
+  });
+
+  it('can ask to be led from the first screen, and watches the walls come up', async () => {
+    const page = await open('lang=en');
+    await page.click('#lead-first');
+    await expect.poll(() => page.locator('#pause').isVisible()).toBe(true);
+    await expect.poll(() => risen(page), slow).toBeGreaterThan(0.2);
+    expect(await risen(page)).toBeLessThan(1);
+    expect(await page.locator('#words').textContent()).toContain('verandah');
+  });
+});
+
+describe('the led walk', () => {
+  it('is held by a touch, says so, and goes on with another', async () => {
+    const page = await open('lang=en&rise=1', { width: 800, height: 600 });
+    await page.click('#led');
+    await page.waitForTimeout(1000);
+    await page.mouse.click(400, 90); // the sky: a tap on a stone would open it
+    expect(await page.locator('#pause').textContent()).toBe('Paused · go on');
+    await page.mouse.click(400, 90); // the sky: a tap on a stone would open it
+    expect(await page.locator('#pause').textContent()).toBe('Pause');
+  });
+});
+
+describe('sound', () => {
+  it('can be turned off, and stays off', async () => {
+    const page = await open('lang=en');
+    await page.click('#mute');
+    expect(await page.locator('#mute').textContent()).toBe('Sound on');
+    await page.reload();
+    await expect.poll(() => page.locator('#mute').textContent()).toBe('Sound on');
+  });
+});
+
+describe('large text and small screens', () => {
+  const sizes = [[360, 640, 2], [740, 360, 1], [320, 568, 1], [640, 360, 2]] as const;
+  it.each(sizes)('leaves the picture to be seen at %sx%s, text %s times', async (width, height, zoom) => {
+    for (const query of ['lang=en', 'lang=hi&rise=1&know=1']) {
+      const page = await open(query, { width, height });
+      await page.addStyleTag({ content: `html{font-size:${zoom * 100}%}` });
+      const box = (s: string) => page.locator(s).boundingBox();
+      const leaf = (await box('#leaf'))!;
+      expect(leaf.height).toBeLessThanOrEqual(height * 0.4 + 1);
+      const legend = await box('#legend');
+      if (legend) expect(legend.y + legend.height).toBeLessThanOrEqual(leaf.y);
+      await page.click('#fold');
+      expect((await box('#leaf'))!.height).toBeLessThan(70);
+      await page.click('#fold');
+      expect((await box('#leaf'))!.height).toBeCloseTo(leaf.height, 0);
+    }
+  });
+});

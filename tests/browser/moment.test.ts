@@ -63,10 +63,10 @@ describe('the sound', () => {
 });
 
 describe('how sure are we', () => {
-  it('lays the cloth, names its four marks, and answers three questions about a thing', async () => {
+  it('lays the cloth, names its five marks, and answers three questions about a thing', async () => {
     const { page, errors } = await open('lang=en&rise=1');
     await page.click('#sure');
-    expect(await page.locator('#legend li').allTextContents()).toEqual(['Found in the ground', 'Someone who saw it wrote', 'Like other places of the time', 'Our guess']);
+    expect(await page.locator('#legend li').allTextContents()).toEqual(['Found in the ground (the height is ours)', 'Stands today, but the shape is our guess', 'Someone who saw it wrote', 'Like other places of the time', 'Our guess']);
     await page.locator('#world').focus();
     await page.keyboard.press('Enter');
     await page.locator('dialog[open] dt').first().waitFor();
@@ -141,8 +141,8 @@ describe('listening', () => {
     await page.keyboard.press('Enter');
     await page.getByRole('button', { name: 'The library' }).focus();
     await page.keyboard.press('Enter');
-    expect(await page.locator('dialog .lines li').count()).toBe(4);
-    expect(await page.locator('dialog .lines li small').count()).toBe(4);
+    expect(await page.locator('dialog .lines li').count()).toBe(5);
+    expect(await page.locator('dialog .lines li small').count()).toBe(5);
     expect(errors).toEqual([]);
   });
 
