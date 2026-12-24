@@ -4,9 +4,9 @@ import { OUT } from './monastery.ts';
 import type { Part } from './parts.ts';
 import { type Kind, V } from './site.ts';
 
-export const STREET = { x0: -OUT - V.streetWidth, x1: -OUT, z0: -100, z1: 56 };
+export const STREET = { x0: -OUT - V.streetWidth, x1: -OUT, z0: -76, z1: 56 };
 export const TEMPLE = { x: -45, z: 76 };
-/** The library's place is unknown. This is only a quiet spot to hear about it. */
+/** The library's place is unknown. This is only a quiet spot, on grass past the end of the paving. */
 export const FIELD = { x: -41, z: -90 };
 
 /** A far monastery: four ranges round a court, with a way in from the street. */

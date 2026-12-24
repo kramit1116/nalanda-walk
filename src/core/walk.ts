@@ -71,8 +71,18 @@ export function ground(parts: Part[], rise: number, eye: { x: number; z: number 
     return now;
   }
 
-  /** If a wall has grown where they stand, the nearest place beside it. */
-  function settle(at: Walker): Walker {
+  /** Is there a real floor or stair to stand on, this high up? A wall top is not one: there is no way off it. */
+  const boards = (x: number, z: number, y: number) =>
+    near(x, z).some(({ p, top }) => (p.kind === 'floor' || p.kind === 'stair') && Math.abs(top - y) <= STEP && touches(p, x, z, RADIUS));
+
+  /**
+   * If a wall has grown where they stand, the nearest place beside it. If what they stood on upstairs
+   * has sunk away, down to the ground under them.
+   */
+  function settle(from: Walker): Walker {
+    const under = floor(from.x, from.z, from.y);
+    const fallen = from.y > STEP && (under < from.y - STEP || !boards(from.x, from.z, under));
+    const at = fallen ? { x: from.x, y: 0, z: from.z } : from;
     const here = free(at.x, at.z, at.y);
     if (here !== null) return { x: at.x, y: here, z: at.z };
     for (let r = 0.2; r < 8; r += 0.2) {

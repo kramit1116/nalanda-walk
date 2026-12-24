@@ -19,3 +19,13 @@ export const CLAIMS = Object.fromEntries(
 
 /** A part is only as sure as the weakest of its three answers. */
 export const weakest = (kind: Kind): Level => Math.max(CLAIMS[kind].there.level, CLAIMS[kind].size.level, CLAIMS[kind].look.level) as Level;
+
+/**
+ * How what still stands today is drawn. Solid brick says "found in the ground", so it is kept from
+ * anything whose size and look are both our own.
+ */
+export const standingMark = (kind: Kind): 'solid' | 'sparse' | null => {
+  const c = CLAIMS[kind];
+  if (c.there.level !== 0) return null;
+  return c.size.level === 3 && c.look.level === 3 ? 'sparse' : 'solid';
+};
