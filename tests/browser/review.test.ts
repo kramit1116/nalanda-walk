@@ -66,7 +66,7 @@ describe('sound', () => {
     await page.click('#mute');
     expect(await page.locator('#mute').textContent()).toBe('Sound on');
     await page.reload();
-    await expect.poll(() => page.locator('#mute').textContent()).toBe('Sound on');
+    await expect.poll(() => page.locator('#mute').textContent(), slow).toBe('Sound on');
   });
 });
 

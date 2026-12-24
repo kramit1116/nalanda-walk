@@ -90,3 +90,7 @@ body.flat{overflow:auto}
 /* The legend keeps half the width or more, however large the text, so that its words stay words. */
 #legend{max-width:min(19rem,calc(100% - min(7.5rem,42vw)));overflow-wrap:break-word}#legend .mark{width:min(1.7rem,7vw);height:min(1.7rem,7vw)}
 #sure,#ways button,#tour button{font-size:min(1.05rem,6vw)}
+/* One quiet line: where you have come to, or what to do while sitting. It fades by itself. */
+#where{position:fixed;left:50%;top:max(.6rem,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(24rem,calc(100% - 11rem));text-align:center;padding:.25rem .8rem;background:var(--leaf);border-block:3px double #8a6a3a;border-radius:.2rem .9rem;font-size:min(1rem,5.5vw);line-height:1.35;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#where.on{opacity:1}
+#legend:not([hidden])~#where{top:auto;bottom:42dvh}

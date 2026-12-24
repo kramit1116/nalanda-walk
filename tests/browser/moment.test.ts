@@ -109,7 +109,7 @@ describe('walking, being led and sitting', () => {
     expect(errors).toEqual([]);
   });
 
-  it('leads them through every place, and can be stopped', async () => {
+  it('leads them through every place, shows the drawing once, and ends sitting at evening', async () => {
     const { page, errors } = await open('lang=en&rise=1', { width: 800, height: 600 });
     await page.click('#led');
     const seen = new Set<string>();
@@ -117,12 +117,36 @@ describe('walking, being led and sitting', () => {
       await expect.poll(async () => { const s = (await page.locator('#words').textContent())!; return seen.has(s) ? '' : s; }, { timeout: 30000 }).not.toBe('');
       await page.waitForTimeout(300);
       seen.add((await page.locator('#words').textContent())!);
+      // The cloth falls over the court for one stop only, without being asked for.
+      expect(await page.locator('#legend').isVisible()).toBe(TOUR[i]!.drawing === true);
       if (i < TOUR.length - 1) await page.click('#onward');
     }
+    expect(seen.size).toBe(TOUR.length);
+    const sitting = () => page.evaluate(() => document.body.classList.contains('sitting'));
+    expect(await sitting()).toBe(true);
+    await expect.poll(() => page.locator('#leaf').isVisible()).toBe(false);
+    expect(await page.locator('#where').textContent()).toContain('Sit now');
+    await page.keyboard.press('a');
+    expect(await sitting()).toBe(false);
+    expect(await page.locator('#led').isVisible()).toBe(true);
+    expect(await page.locator('#pause').isVisible()).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  it('can be stopped on the way, and leaves the drawing as they had it', async () => {
+    const { page } = await open('lang=en&rise=1', { width: 800, height: 600 });
+    await page.click('#led');
     await page.click('#stop');
     await expect.poll(() => page.locator('#controls').isVisible()).toBe(true);
-    expect(seen.size).toBe(TOUR.length);
-    expect(errors).toEqual([]);
+    expect(await page.locator('#sure').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('names a place when they walk into it', async () => {
+    const { page } = await open('lang=en&rise=1&x=-17&z=0&yaw=1.57');
+    await page.locator('#world').focus();
+    await page.keyboard.down('ArrowUp');
+    await expect.poll(() => page.locator('#where').textContent(), { timeout: 60000 }).toBe('The verandah');
+    await page.keyboard.up('ArrowUp');
   });
 
   it('sits with nothing on the screen, and any touch stands up', async () => {

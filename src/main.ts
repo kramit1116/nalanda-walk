@@ -1,9 +1,10 @@
 import './style.css';
 import { START, H } from './core/monastery.ts';
 import { hit } from './core/pick.ts';
+import { placeAt } from './core/places.ts';
 import { clamp } from './core/rise.ts';
 import { TEMPLE, viewpoints } from './core/precinct.ts';
-import { nearestStone } from './core/stones.ts';
+import { nearestStone, STONES } from './core/stones.ts';
 import { TOUR } from './core/tour.ts';
 import { ground, type Walker } from './core/walk.ts';
 import { type Key, type Lang, say } from './strings.ts';
@@ -55,11 +56,25 @@ function speakButtons() {
   $('fold').setAttribute('aria-expanded', String(!folded));
 }
 
+let saying: Key | null = null;
+let hushed = 0;
+/** A line that shows for a while and goes; a screen reader hears it once. */
+function murmur(key: Key | null, ms = 3500) {
+  clearTimeout(hushed);
+  saying = key;
+  const line = $('where');
+  line.classList.toggle('on', !!key);
+  if (!key) return;
+  line.textContent = t(key);
+  hushed = window.setTimeout(() => line.classList.remove('on'), ms);
+}
+
 function speakPage() {
   document.documentElement.lang = lang;
   document.title = t('title');
   canvas.setAttribute('aria-label', t('view'));
   words.textContent = t(message);
+  if (saying) $('where').textContent = t(saying);
   holdButton.replaceChildren(t('hold'), document.createElement('i'));
   slider.setAttribute('aria-label', t('slider'));
   $('age').setAttribute('aria-label', t('templeSlider'));
@@ -207,13 +222,22 @@ function run(w: ReturnType<typeof makeWorld>) {
     tell(cloth ? 'sureHelp' : 'walkHelp');
     rebuild();
   });
-  $('sure').setAttribute('aria-pressed', String(cloth));
-  $('sure').addEventListener('click', () => {
-    cloth = !cloth;
+  const drape = (on: boolean) => {
+    cloth = on;
     $('sure').setAttribute('aria-pressed', String(cloth));
-    tell(cloth ? 'sureHelp' : 'walkHelp');
     sheet.legend(cloth);
     dirty = true;
+  };
+  /** What the visitor had chosen, while the led walk shows the drawing for one stop. */
+  let chosen: boolean | null = null;
+  const undrape = () => {
+    if (chosen !== null) drape(chosen);
+    chosen = null;
+  };
+  $('sure').setAttribute('aria-pressed', String(cloth));
+  $('sure').addEventListener('click', () => {
+    drape(!cloth);
+    tell(cloth ? 'sureHelp' : 'walkHelp');
   });
   const ages = $<HTMLInputElement>('age');
   ages.addEventListener('input', () => {
@@ -264,23 +288,33 @@ function run(w: ReturnType<typeof makeWorld>) {
       if (rise < 1 && !(raising && i === 0)) { raising = false; rise = 1; slider.value = '100'; rebuild(); }
       stand(s.x, s.z, s.floor);
       w.setHour(s.hour ?? hour);
+      undrape();
+      if (s.drawing) { chosen = cloth; drape(true); }
       yaw = s.yaw;
       pitch = s.pitch;
       tell(s.says);
       tour.moving = false;
       fade.classList.remove('on');
+      if (s.sit) {
+        endTour();
+        sitDown(s.hour, s.says);
+      }
     }, 700);
+  };
+  const endTour = () => {
+    tour = null;
+    raising = false;
+    undrape();
+    slider.value = String(Math.round(rise * 100));
+    tourBar.hidden = true;
+    controls.hidden = false;
   };
   const stopTour = () => {
     if (!tour) return;
-    tour = null;
-    raising = false;
+    endTour();
     w.setHour(hour);
     dirty = true;
-    slider.value = String(Math.round(rise * 100));
     fade.classList.remove('on');
-    tourBar.hidden = true;
-    controls.hidden = false;
     tell('walkHelp');
     $('led').focus({ preventScroll: true });
   };
@@ -314,24 +348,34 @@ function run(w: ReturnType<typeof makeWorld>) {
   });
   $('stop').addEventListener('click', stopTour);
 
-  const sitDown = () => {
+  /** The light they sit in: their own, unless the led walk has brought them to another. */
+  let seat: Hour = hour;
+  const sitDown = (light: Hour = hour, says: Key = 'sitting') => {
     listen();
+    seat = light;
     sitting = 0.001;
+    sunMoved = 0;
     target = null;
     document.body.classList.add('sitting');
-    tell('sitting');
+    tell(says);
+    // The strip is put away, so the words are said above, and go.
+    murmur(says, 9000);
+    w.setHour(seat);
+    dirty = true;
     canvas.focus({ preventScroll: true });
     pitch = clamp(pitch, -0.1, 0.25);
   };
   const standUp = () => {
     sitting = 0;
     document.body.classList.remove('sitting');
+    murmur(null);
     tell('walkHelp');
     w.setHour(hour);
     dirty = true;
     $('sit').focus({ preventScroll: true });
   };
   $('sit').addEventListener('click', (e) => { e.stopPropagation(); sitDown(); });
+  let sunMoved = 0;
 
   const moving: Record<string, [number, number, number]> = {
     // forward, sideways, turn
@@ -479,7 +523,10 @@ function run(w: ReturnType<typeof makeWorld>) {
 
   let frames = 0;
   let last = performance.now();
-  let sunMoved = 0;
+  let place = placeAt(at.x, at.y, at.z);
+  // Not for the stone they happen to start beside.
+  let ringing = STONES.find((s) => Math.hypot(s.x - at.x, s.z - at.z) < 3.5)?.id ?? '';
+  let breathed = 0, breath = 1, breatheUntil = 0;
   const frame = (now: number) => {
     const dt = clamp((now - last) / 1000, 0, 0.1);
     if (drewLast && now - last < 500) judge(now - last);
@@ -515,15 +562,35 @@ function run(w: ReturnType<typeof makeWorld>) {
       // The sun goes on, slowly.
       if (sitting - sunMoved > 4 || sunMoved > sitting) {
         sunMoved = sitting;
-        w.setHour(hour, Math.min(1, sitting / 600));
+        w.setHour(seat, Math.min(1, sitting / 600));
         dirty = true;
       }
+    }
+    // A stone they come near lets them know it is there: its light breathes, and it gives one note.
+    const stone = nearestStone(at.x, at.z);
+    const off = Math.hypot(stone.x - at.x, stone.z - at.z);
+    if (off < 3.5 && ringing !== stone.id) {
+      ringing = stone.id;
+      breatheUntil = now + 7000;
+      if (!muted) sound?.chime();
+    } else if (off > 6 && ringing === stone.id) ringing = '';
+    if (now < breatheUntil && !know && now - breathed > 120 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      breathed = now;
+      breath = 0.5 + 0.5 * Math.sin(now / 700);
+      dirty = true;
+    }
+    // Coming somewhere new on their own feet, they are told its name.
+    const here = placeAt(at.x, at.y, at.z);
+    if (here !== place) {
+      place = here;
+      if (!tour && !sitting && !controls.hidden) murmur(here);
     }
     sound?.update(rise, held || raising, !!sitting);
     if (dirty) {
       w.uniforms.rise.value = rise;
       w.uniforms.know.value = know;
       w.uniforms.age.value = age;
+      w.glow(breath, know, rise);
       w.camera.position.set(at.x, height, at.z);
       w.camera.rotation.set(pitch, yaw, 0);
       holdButton.style.setProperty('--rise', rise.toFixed(3));
