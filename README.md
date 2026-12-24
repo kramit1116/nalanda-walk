@@ -18,7 +18,7 @@ Then open http://localhost:4173. Needs Node 22 or newer.
 
 | | Touch | Keyboard |
 |---|---|---|
-| Raise the walls | hold the button | hold Space |
+| Raise the walls | hold the button, or tap it once | hold Space, or press it once |
 | Look | drag | ← → turn, P and L up and down |
 | Walk | touch the ground | ↑ ↓ or W S, A D sideways, Q E turn |
 | Ask about a thing (with "How sure?" on) | touch it | Enter asks about what is in the middle |
@@ -28,7 +28,8 @@ Then open http://localhost:4173. Needs Node 22 or newer.
 
 ![What stands today in red brick, the rest drawn](docs/pictures/how-sure.jpg)
 
-What still stands in the ground is drawn in solid red brick. Everything above it is drawn by how we know it: ink
+What still stands in the ground is drawn in solid red brick; where it stands but the shape we give it is our own (the
+great temple), only as an open red web. How high any of it stands today is our guess. Everything above it is drawn by how we know it: ink
 lines (someone who saw it wrote so), dots (like other places of the time) or an empty outline (our guess). Every part
 has three answers, *was it there, how big, how did it look*, each with a source, and is drawn by the weakest of them.
 A test fails if a part lacks one.
@@ -37,7 +38,9 @@ A test fails if a part lacks one.
 
 The books and official pages could not be opened by the machine that built this. **Every number and source is in one
 file, [`data/site.json`](data/site.json), and every source says `checked: false`.** They come from search results.
-The plan follows the description of Monastery 1 (34 cells, shrine in the east, stair in the south-west); the great
+The plan follows a description of 34 cells, a shrine in the east and a stair in the south-west. **The accounts do not
+agree which monastery that is**: we take it as Monastery 1, but the same 34 cells are also given to Monastery 9, and one
+account gives a later building of Monastery 1 fewer. The great
 temple's shape and height, the other buildings, and how high each wall stands today are our own guesses. Please treat
 the walk as a careful picture, not as evidence.
 

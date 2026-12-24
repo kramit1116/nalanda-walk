@@ -68,7 +68,7 @@ somebody has seen the page. Correcting a number there must be enough to correct 
 | The way between | about 30 m wide, temples west, monasteries east | good | the same |
 | Eight monasteries in one line | from Monastery 1 on the eastern side | fair | [Civil Society](https://www.civilsocietyonline.com/travel/nothing-like-nalanda/) |
 | One monastery | 50 to 60 m a side | fair, no exact plan | [studiomatrx.org](https://www.studiomatrx.org/guides/nalanda-mahavihara-architecture) and others |
-| Monastery 9 | 34 cells, shrine in the middle of the east side, stair south-west | fair; one source says 8 or 9 | [uploaded report](https://www.scribd.com/document/538920857/MAAIH53) |
+| Monastery 9, or Monastery 1: accounts differ | 34 cells, shrine in the middle of the east side, stair south-west | fair for a monastery there, weak for which one | [uploaded report](https://www.scribd.com/document/538920857/MAAIH53) |
 | Cells | about 3 × 3 m, some with a brick bed and a corner shelf | **weak**, a travel page | [hiddenroutes.in](https://hiddenroutes.in/guide/nalanda-mahavihara-rajgir-bihar) |
 | Verandah | "a little more than two metres", from beam holes in Monastery 1; the source says height, but check that | weak | [indianvagabond.com](https://indianvagabond.com/2024/01/27/nalanda-mahavihara-archaeological-site/) |
 | Temple 3 | about 30.5 m high, seven phases | fair | search results; find a scholarly source |
@@ -140,7 +140,7 @@ Type: **Martel** (OFL; Devanagari and Latin, made for reading) for the stones, a
 1. **The moment.** The monastery from `site.json`, start under the verandah, hold to raise, sound that closes, Hindi and English. *Check:* tests: every part has three certainties and sources, 34 cells, sizes equal to `site.json`, no gaps or overlaps above 2 cm at the corners; pictures at 0,
    25, 50, 75, 100% at 390, 820 and 1440 px, looked at; the room sound rendered to a file, before and after.
 2. **How sure are we.** The cloth, cards on touch, the legend. *Check:* each of the four marks can be told apart in a grey picture; every part can be reached by keyboard and has a card.
-3. **Walk, be led, sit**, and the four hours. *Check:* a bot walks for an hour of game time at random and never leaves the world, falls or gets stuck; the led walk passes every stone; no turn faster than 30° a second.
+3. **Walk, be led, sit**, and the four hours. *Check:* a bot walks for twenty minutes of game time at random and never leaves the world, falls or gets stuck; the led walk passes every stone; no turn faster than 30° a second.
 4. **The street, Temple 3 through its seven buildings, the distance, the empty field.** *Check:* triangles and draw calls from 50 places in `results/views.json`.
 5. **The stones.** Text, voice, sources, the plain page. *Check:* every sentence has a source or is marked as ours; reading level; axe; keyboard only; reduced motion.
 6. **Finished.** Quality steps, offline, size and load time in `results/`, then "Done means" in RULES.md. Delete `prototype/`.

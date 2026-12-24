@@ -27,7 +27,7 @@ function wander(rise: number, seconds: number, seed: number) {
 }
 
 describe('walking', () => {
-  it.each([0, 0.5, 1])('a bot walking for an hour never falls, gets shut in or leaves (rise %f)', (rise) => {
+  it.each([0, 0.5, 1])('a bot walking for twenty minutes never falls, gets shut in or leaves (rise %f)', (rise) => {
     const r = wander(rise, 3600 / 3, 7 + rise * 10);
     expect(r.worstDrop).toBeLessThanOrEqual(STEP + 1e-9);
     expect(r.far).toBeLessThanOrEqual(BOUND);

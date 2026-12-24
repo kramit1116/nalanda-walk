@@ -20,7 +20,7 @@ export const STONES: Stone[] = [
     id: 'bell', x: -15, z: 4, title: { hi: 'घंटी और तालाब', en: 'The bell and the pools' },
     lines: [
       l('textbook', 'सातवीं सदी में चीन से आए यिजिंग ने लिखा कि सुबह एक घंटी नहाने का समय बताती थी।', 'Yijing, who came from China in the 7th century, wrote that a bell told the time to bathe.'),
-      l('textbook', 'सैकड़ों, कभी हज़ारों भिक्षु बड़े तालाबों तक पैदल जाते थे।', 'Hundreds, sometimes thousands, of monks walked to the great pools.'),
+      l('textbook', 'कभी सौ, तो कभी हज़ार भिक्षु बड़े तालाबों तक पैदल जाते थे।', 'Sometimes a hundred, sometimes a thousand monks walked to the great pools.'),
     ],
   },
   {
@@ -42,7 +42,7 @@ export const STONES: Stone[] = [
   {
     id: 'temple', x: -36, z: 44, title: { hi: 'सात बार बना मंदिर', en: 'Seven times over' },
     lines: [
-      l('unesco', 'यह मंदिर एक छोटे स्तूप से शुरू हुआ और सात बार बड़ा किया गया।', 'This temple began as a small stupa and was enlarged seven times.'),
+      l('unesco', 'यह मंदिर एक छोटे स्तूप से शुरू हुआ और सात बार बनाया गया।', 'This temple began as a small stupa and was built seven times.'),
       l('unesco', 'हर बार नई ईंटों ने पुरानी इमारत को अपने अंदर ले लिया।', 'Each time, new brick took the older building inside itself.'),
       l('ours', 'ऊपर के स्लाइडर से एक-एक इमारत देखिए।', 'Use the slider to see the buildings one by one.'),
     ],
@@ -50,9 +50,10 @@ export const STONES: Stone[] = [
   {
     id: 'library', x: FIELD.x, z: FIELD.z, title: { hi: 'पुस्तकालय', en: 'The library' },
     lines: [
-      l('wire', 'बहुत बाद में तिब्बत में लिखी किताबें बताती हैं कि यहाँ एक बड़ा पुस्तकालय था, कई मंज़िलों वाला।', 'Books written in Tibet, centuries later, tell of a great library here, many storeys high.'),
+      l('wire', 'बहुत बाद में तिब्बत में लिखी किताबें बताती हैं कि यहाँ एक बड़ा पुस्तकालय था।', 'Books written in Tibet, centuries later, tell of a great library here.'),
       l('ours', 'खुदाई में अब तक वह जगह नहीं मिली। इसलिए यहाँ हमने कुछ नहीं बनाया।', 'No dig has found where it stood. So we have built nothing here.'),
-      l('wire', 'यह कैसे ख़त्म हुआ, इस पर इतिहासकार एक राय नहीं हैं। सन 1200 के आस-पास हमले हुए।', 'Historians do not agree on how it ended. There were raids around the year 1200.'),
+      l('wikipedia', 'सन 1200 के आस-पास हमला हुआ और इसे जलाया गया।', 'Around the year 1200 it was attacked and set on fire.'),
+      l('wire', 'इसे किसने और कितना तोड़ा, इस पर इतिहासकार एक राय नहीं हैं।', 'Historians do not agree on who destroyed it, or how far.'),
       l('wire', 'तिब्बत के धर्मस्वामिन 1235 के आस-पास आए। तब भी एक बूढ़े गुरु क़रीब सत्तर छात्रों को पढ़ा रहे थे।', 'Dharmasvamin came from Tibet around 1235. An old teacher was still teaching some seventy students.'),
     ],
   },
