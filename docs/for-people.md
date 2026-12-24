@@ -15,7 +15,9 @@ Nothing here has been tried with real people yet.
 
 - What did you feel when the roof closed over you? Did you hold the button again?
 - Did you understand the drawing view without help?
-- Did you sit? For how long?
+- Did you sit? For how long? Was being sat down at the end welcome, or a surprise?
+- Does the great temple feel large? Is the cell at night a place someone could have lived?
+- Do the small stupas or the empty niches read as anything you would object to?
 - How fast was it on your phone? Did the phone grow warm?
 - Does anything here offend? It is a sacred place.
 - Does a teacher in Bihar find an error?
@@ -23,7 +25,8 @@ Nothing here has been tried with real people yet.
 ## Hindi to check
 
 Written by a machine, to be spoken to a twelve-year-old. All of it is in `src/strings.ts`, `src/cards.ts` and
-`src/core/stones.ts`. Least sure of: "कितना पक्का?" (how sure?), "मेड़" for the verandah kerb, "खपरैल" for the tiled
+`src/core/stones.ts` (newest: the place names, the last two sentences of the led walk and the cards for the tower,
+the small stupa, the shelf, the book and the mat). Least sure of: "कितना पक्का?" (how sure?), "मेड़" for the verandah kerb, "खपरैल" for the tiled
 roof, "आसन" for the empty base.
 
 ## Facts to check

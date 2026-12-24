@@ -24,6 +24,11 @@ Then open http://localhost:4173. Needs Node 22 or newer.
 | Ask about a thing (with "How sure?" on) | touch it | Enter asks about what is in the middle |
 | Need no steering | "Lead me": it goes dark, you are elsewhere, the light returns | the same |
 
+Twelve stops: the court, a cell with its shelf and lamp, the upper floor, the gate, the great temple at evening, the
+empty field where people ask about the library, one look at the drawing, and then you are sat down in the court.
+
+![The great temple at evening, its small stupas before it](docs/pictures/temple.jpg)
+
 ## How sure are we
 
 ![What stands today in red brick, the rest drawn](docs/pictures/how-sure.jpg)
@@ -41,7 +46,10 @@ file, [`data/site.json`](data/site.json), and every source says `checked: false`
 The plan follows a description of 34 cells, a shrine in the east and a stair in the south-west. **The accounts do not
 agree which monastery that is**: we take it as Monastery 1, but the same 34 cells are also given to Monastery 9, and one
 account gives a later building of Monastery 1 fewer. The great
-temple's shape and height, the other buildings, and how high each wall stands today are our own guesses. Please treat
+temple's shape and height, the other buildings, and how high each wall stands today are our own guesses. So are the
+shapes of its corner towers and of the small stupas round it: an account of the dig says they were there, and no more
+is taken from it. The niches are empty because we invent no statues. The lamps, mat and book, the trees and the pond
+are ours. Please treat
 the walk as a careful picture, not as evidence.
 
 ## How it works
@@ -50,8 +58,8 @@ the walk as a careful picture, not as evidence.
 `src/view/` draws it with three.js in one mesh and one material; the rising happens in the shader. Sound is made with
 Web Audio. `npm run check` runs lint, types and tests; `npm run measure` writes `results/`.
 
-Measured on the build machine: first load 759 KB (297 KB compressed); at most 129,000 triangles and 5 draw calls
-from fifty places.
+Measured on the build machine: everything 782 KB (304 KB compressed); at most 148,000 triangles (of a budget of
+150,000) and 14 draw calls from fifty places; first picture after 2.3 s on a 1.6 Mbit/s link.
 
 ## Limits
 

@@ -1,6 +1,6 @@
 {
   "link": "1.6 Mbit/s, 150 ms",
   "note": "build machine draws in software, so this is mostly download time; no real phone was measured",
-  "msToFirstPicture": 2247,
-  "gzipBytesNeeded": 272030
+  "msToFirstPicture": 2302,
+  "gzipBytesNeeded": 278879
 }

@@ -147,3 +147,15 @@ Type: **Martel** (OFL; Devanagari and Latin, made for reading) for the stones, a
 
 `docs/for-people.md` should ask: what did you feel when the roof closed; did you hold the button again; did you understand the cloth without help; did you sit, and for how long; how fast was it on your phone; does anything here offend; does a teacher in Bihar find
 an error?
+
+## Changed after review
+
+- **The great temple** has a plinth, ledges, rows of empty niches, towers at the corners, a stupa on top and a court of
+  small stupas. That the towers and small stupas were there is from one account (`sastri` in `data/site.json`); every
+  shape is ours.
+- **The rising** takes what is within about 4.5 m first, so one post grows by itself before the rest; the roof closes
+  last.
+- **The led walk** shows the drawing once, shows the temple by evening light whatever hour was chosen, and ends by
+  sitting the visitor down in the court.
+- **Rooms** are dim inside, so that at night a lamp is what lights a cell.
+- **Trees, grass and the pond** are scenery: they claim nothing, and trees stand outside the ground that can be walked.
