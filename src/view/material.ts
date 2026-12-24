@@ -64,8 +64,15 @@ const DRAWING = `
     vec3 paper = vec3(0.95, 0.80, 0.52), k; float ink;
     float level = floor(vInfo.x + 0.5);
     // What still stands in the ground today was found there: drawn solid, brick by brick.
-    bool found = vInfo.z < 0.5 && vRuin > 0.0 && vW.y <= vRuin + 0.01;
-    if (found) {
+    bool standing = vRuin > 0.0 && vW.y <= vRuin + 0.01;
+    bool found = standing && vInfo.z < 0.5;
+    if (standing && vInfo.z > 9.5) {
+      // It stands there, but its shape is ours: paper, with only an open, red web of brick.
+      vec2 b = p / vec2(0.6, 0.3); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 f = fract(b);
+      k = vec3(0.30, 0.025, 0.004);
+      ink = mix(1.0 - min(smoothstep(0.07, 0.07 + d * 3.0, f.x), smoothstep(0.14, 0.14 + d * 6.0, f.y)), 0.25, soft);
+    }
+    else if (found) {
       vec2 b = p / vec2(0.3, ${float(COURSE)}); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 f = fract(b);
       if (floor(vInfo.y + 0.5) == 6.0) { b = p / 0.36; b.x += 0.5 * mod(floor(b.y), 2.0); f = fract(b); }
       k = vec3(0.30, 0.025, 0.004);

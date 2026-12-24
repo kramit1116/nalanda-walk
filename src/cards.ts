@@ -8,7 +8,7 @@ const c = (nameHi: string, nameEn: string, hi: string, en: string) => ({ name: {
 export const CARDS: Record<Kind, { name: Pair; why: Pair }> = {
   outerWall: c('बाहरी दीवार', 'Outer wall', 'इसकी नींव खुदाई में मिली है। मोटाई और ऊँचाई हमने मानी है।', 'Its foot was dug out. We chose how thick and how tall.'),
   outerWallUpper: c('ऊपर की बाहरी दीवार', 'Outer wall, upper floor', 'ऊपर की मंज़िलें अब नहीं हैं। यात्रियों ने लिखा था कि मंज़िलें थीं।', 'The upper floors are gone. Travellers wrote that there were some.'),
-  cellWall: c('कोठरी की दीवार', 'Cell wall', 'कोठरियाँ खुदाई में मिलीं। पलस्तर हमने उस समय की दूसरी इमारतों से लिया है।', 'The cells were dug out. The plaster we took from other buildings of the time.'),
+  cellWall: c('कोठरी की दीवार', 'Cell wall', 'कोठरियाँ खुदाई में मिलीं। 34 कोठरियाँ किस विहार की हैं, इस पर वर्णन एकमत नहीं हैं। पलस्तर हमने उस समय की दूसरी इमारतों से लिया है।', 'The cells were dug out. Accounts differ on which monastery had the 34 we show. The plaster we took from other buildings of the time.'),
   cellWallUpper: c('ऊपर की कोठरी', 'Cell, upper floor', 'माना गया है कि ऊपर भी नीचे जैसी कोठरियाँ थीं।', 'We suppose the cells above were like those below.'),
   cellDoor: c('दरवाज़ा', 'Door', 'कोठरी का रास्ता मिला है। लकड़ी की चौखट हमारा अंदाज़ा है।', 'The way into the cell was found. The wooden frame is our guess.'),
   bed: c('ईंट का बिस्तर', 'Brick bed', 'कोठरियों में सोने के चबूतरे मिले। कुछ में किताबें रखने के आले भी थे।', 'Sleeping platforms were found in the cells, and in some, shelves for books.'),
@@ -30,7 +30,7 @@ export const CARDS: Record<Kind, { name: Pair; why: Pair }> = {
   street: c('चौड़ा रास्ता', 'The wide way', 'विहारों और मंदिरों के बीच क़रीब तीस मीटर चौड़ा रास्ता मिला है।', 'A way about thirty metres wide was found between monasteries and temples.'),
   farMonastery: c('पड़ोस का विहार', 'Neighbouring monastery', 'यहाँ और भी विहार मिले हैं। हमने इन्हें केवल आकार में दिखाया है।', 'More monasteries were found here. We show only their mass.'),
   farTemple: c('पड़ोस का मंदिर', 'Neighbouring temple', 'सामने मंदिरों की कतार मिली है। इनका रूप हमारा अंदाज़ा है।', 'A row of temples was found opposite. Their shape is our guess.'),
-  temple: c('बड़ा मंदिर', 'The great temple', 'यह सात बार बढ़ाया गया। हर इमारत का आकार हमारा अंदाज़ा है।', 'It was enlarged seven times. The size of each building is our guess.'),
+  temple: c('बड़ा मंदिर', 'The great temple', 'यह सात बार बनाया गया। हर इमारत का आकार हमारा अंदाज़ा है।', 'It was built seven times. The size of each building is our guess.'),
   listeningStone: c('सुनने का पत्थर', 'Listening stone', 'ये पत्थर हमने रखे हैं। इन्हें छूकर उस जगह की बात सुनिए।', 'We placed these stones. Touch one to hear about its place.'),
   ground: c('आँगन का फ़र्श', 'Courtyard floor', 'ईंटों का आँगन खुदाई में मिला।', 'The brick court was dug out.'),
 };
@@ -44,5 +44,9 @@ export const LEVELS: (Pair & { readonly mark: string })[] = [
   { hi: 'उस समय की दूसरी जगहों जैसा', en: 'Like other places of the time', mark: 'dots' },
   { hi: 'हमारा अंदाज़ा', en: 'Our guess', mark: 'empty' },
 ];
+
+/** The legend's own words for what is drawn solid and what is drawn as an open web. */
+export const FOUND_LINE = { hi: 'खुदाई में मिला (ऊँचाई हमने मानी है)', en: 'Found in the ground (the height is ours)' };
+export const SPARSE_LINE = { hi: 'आज खड़ा है, पर रूप हमारा अंदाज़ा', en: 'Stands today, but the shape is our guess' };
 
 export const cardName = (kind: Kind, lang: Lang) => CARDS[kind].name[lang];

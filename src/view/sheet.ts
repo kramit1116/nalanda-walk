@@ -1,5 +1,5 @@
 // The legend of the four marks, and the card that answers three questions about a thing.
-import { CARDS, cardName, LEVELS, STANDING } from '../cards.ts';
+import { CARDS, cardName, FOUND_LINE, LEVELS, SPARSE_LINE, STANDING } from '../cards.ts';
 import type { Part } from '../core/parts.ts';
 import { CLAIMS, type Kind, SOURCES, weakest } from '../core/site.ts';
 import { type Stone, STONES } from '../core/stones.ts';
@@ -91,7 +91,9 @@ export function makeSheet(legendBox: HTMLElement, card: HTMLDialogElement, lang:
 
   function legend(on: boolean) {
     legendBox.hidden = !on;
-    legendBox.replaceChildren(el('ul', {}, ...LEVELS.map((l, i) => el('li', {}, mark(i), l[lang()]))), button(t('allThings'), all));
+    const rows = LEVELS.map((l, i) => el('li', {}, mark(i), i ? l[lang()] : FOUND_LINE[lang()]));
+    rows.splice(1, 0, el('li', {}, el('span', { class: 'mark sparse', 'aria-hidden': 'true' }), SPARSE_LINE[lang()]));
+    legendBox.replaceChildren(el('ul', {}, ...rows), button(t('allThings'), all));
   }
 
   return {

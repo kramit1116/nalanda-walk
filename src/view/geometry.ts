@@ -1,7 +1,7 @@
 // All the parts in one mesh. Each corner carries its own part's story, so the card can do the rest.
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color } from 'three';
 import type { Material, Part } from '../core/parts.ts';
-import { CLAIMS, weakest } from '../core/site.ts';
+import { CLAIMS, standingMark, weakest } from '../core/site.ts';
 
 export const COLOUR: Record<Material, string> = {
   brick: '#b0806a', plaster: '#ead9b4', wood: '#96503c', tile: '#a5715c', stone: '#8f897c', lamp: '#ffc46b', earth: '#9d8060',
@@ -24,7 +24,9 @@ export function build(parts: Part[]): BufferGeometry {
       nor.set([normal.getX(i), normal.getY(i), normal.getZ(i)], at * 3);
       col.set([c.r, c.g, c.b], at * 3);
       part.set([p.y0, p.ruin, (p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2], at * 4);
-      info.set([level, ID[p.material], CLAIMS[p.kind].there.level, p.phase ?? 0], at * 4);
+      // 0: stands as found. 10: found, but the shape we give it is ours. Otherwise, how sure that it was there.
+      const stands = standingMark(p.kind) === 'sparse' ? 10 : CLAIMS[p.kind].there.level;
+      info.set([level, ID[p.material], stands, p.phase ?? 0], at * 4);
       // Where on its face this corner is, in metres, and how large the face is: for drawing outlines.
       const nx = normal.getX(i), ny = normal.getY(i);
       const su = nx ? p.z1 - p.z0 : p.x1 - p.x0;

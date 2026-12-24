@@ -122,7 +122,7 @@ export function makeScene(ctx: BaseAudioContext) {
   return { set, myna, koel, knock, broom, pigeon };
 }
 
-export interface Sound { update: (rise: number, held: boolean, sitting?: boolean) => void; resume: () => void }
+export interface Sound { update: (rise: number, held: boolean, sitting?: boolean) => void; resume: () => void; mute: (off: boolean) => void }
 
 /** The live scene. Sound may only start after a touch, so call this from one. */
 export function makeSound(): Sound | undefined {
@@ -133,9 +133,12 @@ export function makeSound(): Sound | undefined {
   let turn = 0;
   let nextKnock = 0;
   let before = 0;
-  document.addEventListener('visibilitychange', () => void (document.hidden ? ctx.suspend() : ctx.resume()));
+  let muted = false;
+  const wake = () => void (document.hidden || muted ? ctx.suspend() : ctx.resume());
+  document.addEventListener('visibilitychange', wake);
   return {
-    resume: () => void ctx.resume(),
+    resume: wake,
+    mute(off) { muted = off; wake(); },
     update(rise, held, sitting = false) {
       const t = ctx.currentTime;
       scene.set(rise);

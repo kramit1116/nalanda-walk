@@ -7,17 +7,18 @@ import { monastery } from '../core/monastery.ts';
 import { noise } from '../core/parts.ts';
 import { precinct, stoneParts } from '../core/precinct.ts';
 import { STONES } from '../core/stones.ts';
+import { type Hour, sunAt } from '../core/sun.ts';
 import { build } from './geometry.ts';
 import { materials, uniforms } from './material.ts';
 
 export const EYE = 1.6;
+export type { Hour };
 
-export type Hour = 'dawn' | 'noon' | 'evening' | 'night';
-export const HOURS: Record<Hour, { sun: [number, number, number]; light: string; power: number; above: string; below: string; fill: number; low: string; high: string; glow: string; haze: string }> = {
-  dawn: { sun: [0.78, 0.36, 0.52], light: '#ffb474', power: 4.4, above: '#c9cbe0', below: '#c4936a', fill: 3, low: '#ecb287', high: '#7f9cc0', glow: '#ffe2ad', haze: '#dfae87' },
-  noon: { sun: [0.2, 0.93, 0.32], light: '#fff1dc', power: 3.6, above: '#d5e2f2', below: '#b99a78', fill: 2.6, low: '#cfdbe2', high: '#5f8ec4', glow: '#fff6e0', haze: '#c3ccc9' },
-  evening: { sun: [-0.8, 0.24, 0.46], light: '#ff9452', power: 4.2, above: '#b3a8cc', below: '#b07a5c', fill: 2.4, low: '#e8906a', high: '#5d6494', glow: '#ffc27a', haze: '#c98a72' },
-  night: { sun: [-0.3, 0.75, -0.5], light: '#8fa3d8', power: 0.9, above: '#5a6a9a', below: '#2a2018', fill: 1.9, low: '#2c3557', high: '#0e1430', glow: '#c8d4ff', haze: '#222a44' },
+export const HOURS: Record<Hour, { light: string; power: number; above: string; below: string; fill: number; low: string; high: string; glow: string; haze: string }> = {
+  dawn: { light: '#ffb474', power: 4.4, above: '#c9cbe0', below: '#c4936a', fill: 3, low: '#ecb287', high: '#7f9cc0', glow: '#ffe2ad', haze: '#dfae87' },
+  noon: { light: '#fff1dc', power: 3.6, above: '#d5e2f2', below: '#b99a78', fill: 2.6, low: '#cfdbe2', high: '#5f8ec4', glow: '#fff6e0', haze: '#c3ccc9' },
+  evening: { light: '#ff9452', power: 4.2, above: '#b3a8cc', below: '#b07a5c', fill: 2.4, low: '#e8906a', high: '#5d6494', glow: '#ffc27a', haze: '#c98a72' },
+  night: { light: '#8fa3d8', power: 0.9, above: '#5a6a9a', below: '#2a2018', fill: 1.9, low: '#2c3557', high: '#0e1430', glow: '#c8d4ff', haze: '#222a44' },
 };
 
 export function makeWorld(canvas: HTMLCanvasElement) {
@@ -79,7 +80,7 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   /** Sets the light of an hour. `later` moves the sun on a little, for someone who stays sitting. */
   function setHour(name: Hour, later = 0) {
     const h = HOURS[name];
-    sunDir.set(...h.sun).applyAxisAngle(new Vector3(0, 1, 0), later * 0.35).normalize();
+    sunDir.set(...sunAt(name, later));
     sun.position.copy(sunDir).multiplyScalar(90);
     sun.color.set(h.light);
     sun.intensity = h.power;
