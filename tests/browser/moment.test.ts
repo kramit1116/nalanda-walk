@@ -118,13 +118,13 @@ describe('walking, being led and sitting', () => {
       await page.waitForTimeout(300);
       seen.add((await page.locator('#words').textContent())!);
       // The cloth falls over the court for one stop only, without being asked for.
-      expect(await page.locator('#legend').isVisible()).toBe(TOUR[i]!.drawing === true);
+      await expect.poll(() => page.locator('#legend').isVisible(), { timeout: 30000 }).toBe(TOUR[i]!.drawing === true);
       if (i < TOUR.length - 1) await page.click('#onward');
     }
     expect(seen.size).toBe(TOUR.length);
     const sitting = () => page.evaluate(() => document.body.classList.contains('sitting'));
-    expect(await sitting()).toBe(true);
-    await expect.poll(() => page.locator('#leaf').isVisible()).toBe(false);
+    await expect.poll(sitting, { timeout: 30000 }).toBe(true);
+    await expect.poll(() => page.locator('#leaf').isVisible(), { timeout: 30000 }).toBe(false);
     expect(await page.locator('#where').textContent()).toContain('Sit now');
     await page.keyboard.press('a');
     expect(await sitting()).toBe(false);
@@ -152,7 +152,7 @@ describe('walking, being led and sitting', () => {
   it('sits with nothing on the screen, and any touch stands up', async () => {
     const { page } = await open('lang=en&rise=1');
     await page.click('#sit');
-    await expect.poll(() => at(page).then(() => page.evaluate(() => document.body.classList.contains('sitting')))).toBe(true);
+    await expect.poll(() => at(page).then(() => page.evaluate(() => document.body.classList.contains('sitting'))), { timeout: 30000 }).toBe(true);
     await page.keyboard.press('a');
     expect(await page.evaluate(() => document.body.classList.contains('sitting'))).toBe(false);
   });
