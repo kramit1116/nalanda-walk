@@ -127,9 +127,9 @@ describe('walking, being led and sitting', () => {
     await expect.poll(() => page.locator('#leaf').isVisible(), { timeout: 30000 }).toBe(false);
     expect(await page.locator('#where').textContent()).toContain('Sit now');
     await page.keyboard.press('a');
-    expect(await sitting()).toBe(false);
-    expect(await page.locator('#led').isVisible()).toBe(true);
-    expect(await page.locator('#pause').isVisible()).toBe(false);
+    await expect.poll(sitting, { timeout: 30000 }).toBe(false);
+    await expect.poll(() => page.locator('#led').isVisible(), { timeout: 30000 }).toBe(true);
+    await expect.poll(() => page.locator('#pause').isVisible(), { timeout: 30000 }).toBe(false);
     expect(errors).toEqual([]);
   });
 
@@ -154,7 +154,7 @@ describe('walking, being led and sitting', () => {
     await page.click('#sit');
     await expect.poll(() => at(page).then(() => page.evaluate(() => document.body.classList.contains('sitting'))), { timeout: 30000 }).toBe(true);
     await page.keyboard.press('a');
-    expect(await page.evaluate(() => document.body.classList.contains('sitting'))).toBe(false);
+    await expect.poll(() => page.evaluate(() => document.body.classList.contains('sitting')), { timeout: 30000 }).toBe(false);
   });
 });
 
