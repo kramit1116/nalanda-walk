@@ -78,7 +78,7 @@ somebody has seen the page. Correcting a number there must be enough to correct 
 | Life | a bell each morning; a hundred or a thousand monks walk to the great pools | fair | [Wikipedia](https://en.wikipedia.org/wiki/Nalanda_mahavihara), after Yijing |
 
 The prototype uses 9 cells a side at 4.4 m, which gives a court of 34 m and an outside of 52 m. That fits the 50 to 60 m but remains **our arithmetic**: 4 + 4 beside the gate, 4 + 4 beside the shrine, 9 + 9 on the other sides make 34.
-Before building, search once more for the plan (Ghosh, *A Guide to Nalanda*; M. Stewart, *Nālandā Mahāvihāra*; ICOMOS evaluation of no. 1502). If the owner opens the network for UNESCO, read the dossier first.
+Before building, search once more for the plan (Ghosh, *A Guide to Nalanda*; M. Stewart, *Nālandā Mahāvihāra*; ICOMOS evaluation of no. 1502). Read the UNESCO dossier first if it can be opened.
 
 ## How a visit goes
 
@@ -129,7 +129,7 @@ Type: **Martel** (OFL; Devanagari and Latin, made for reading) for the stones, a
 
 | Risk | What we do |
 |---|---|
-| Our numbers are second-hand | one file, `checked` flags, a public list "please correct us" in the README, and a request to the owner |
+| Our numbers are second-hand | one file, `checked` flags, and a public list "please correct us" in the README |
 | Slow on ordinary phones | the budgets above; a person must try it: first question in `for-people.md` |
 | Motion sickness | led walk by fades, no head bobbing, slow turns, narrower view while moving |
 | The history is a quarrel for some | only what sources say, both when they differ, no adjectives |
